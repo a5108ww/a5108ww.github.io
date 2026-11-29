@@ -1,0 +1,14 @@
+{%- comment -%}
+  推薦星級。用法：在文章裡 include 本檔並帶 score 參數（0～5，可給半星，例如 3.5）。
+
+  金色星星疊在灰色星星上，金色層的寬度是 score / 5，半星因此自然只亮一半。
+  預設直接顯示最終星數；捲到畫面時逐顆亮起的動畫由 assets/js/site.js 的
+  initStars() 觸發，無 JS 或開了減少動態效果時就停在靜態結果。
+  滿分會多加 stars--full，在 CSS 裡多一道掃光。
+
+  整段必須輸出成一行：這個 include 放在 Markdown 段落中間，
+  換行會讓 kramdown 把它拆成好幾段。星星之間也不能有空白，
+  否則兩層的字寬對不齊，半星會切歪。
+{%- endcomment -%}
+{%- assign stars_score = include.score | default: 0 | at_least: 0 | at_most: 5 -%}
+<span class="stars{% if stars_score >= 5 %} stars--full{% endif %}" style="--score: {{ stars_score }}" role="img" aria-label="推薦 {{ stars_score }} 顆星（滿分 5）"><span class="stars__track" aria-hidden="true"><span class="stars__base"><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span></span><span class="stars__fill"><span style="--i: 0">★</span><span style="--i: 1">★</span><span style="--i: 2">★</span><span style="--i: 3">★</span><span style="--i: 4">★</span></span></span><span class="stars__num" aria-hidden="true">{{ stars_score }}</span></span>

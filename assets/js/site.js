@@ -492,10 +492,39 @@
     });
   }
 
+  /* ------------------------------------------------------------------
+     推薦星級（_includes/stars.html）
+
+     星星預設就顯示最終星數，這裡只負責「捲到畫面才逐顆亮起」的動畫：
+     先加 stars--pending 把金色層歸零，進入畫面後換成 stars--play 播放。
+     不支援 IntersectionObserver 或開了減少動態效果時直接不介入，
+     讀者看到的就是靜態結果。每個評分只播一次，往回捲不重播。
+     ------------------------------------------------------------------ */
+  function initStars() {
+    var stars = document.querySelectorAll('.stars');
+    if (!stars.length || !('IntersectionObserver' in window)) return;
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    var observer = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.remove('stars--pending');
+        entry.target.classList.add('stars--play');
+        observer.unobserve(entry.target);
+      });
+    }, { threshold: 1 }); // 整排都進到畫面才播，避免在視窗邊緣播完沒人看到
+
+    Array.prototype.forEach.call(stars, function (el) {
+      el.classList.add('stars--pending');
+      observer.observe(el);
+    });
+  }
+
   initNav();
   initTables();
   initScoreCards();
   initAlerts();
   initCategoryNav();
   initPostToc();
+  initStars();
 })();

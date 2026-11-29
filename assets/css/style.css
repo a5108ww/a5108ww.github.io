@@ -1391,3 +1391,104 @@ a.reversefootnote {
     max-height: min(55vh, 360px);
   }
 }
+
+/* ==========================================================================
+   推薦星級（_includes/stars.html；動畫由 assets/js/site.js 的 initStars() 觸發）
+   ========================================================================== */
+.stars {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.35em;
+  white-space: nowrap;
+}
+
+.stars__track {
+  position: relative;
+  display: inline-block;
+  font-size: 1.15em;
+  line-height: 1;
+  color: #d5d9df; /* 未亮的星 */
+}
+
+/* 金色層疊在灰色層上，寬度 = 分數 / 5，半星就只亮左半邊 */
+.stars__fill {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: calc(var(--score) / 5 * 100%);
+  overflow: hidden;
+  color: #f5b301;
+}
+
+/* 只裁左右、不裁上下，彈出時放大的星星才不會被切掉頭尾。
+   不支援 clip 的瀏覽器維持 hidden，只是彈出時上下被切一點。 */
+@supports (overflow-x: clip) {
+  .stars__fill {
+    overflow-x: clip;
+    overflow-y: visible;
+  }
+}
+
+/* 動畫要 transform，必須是 inline-block */
+.stars__base > span,
+.stars__fill > span {
+  display: inline-block;
+}
+
+.stars__num {
+  font-size: 0.9em;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* JS 接手後、進入畫面前先歸零 */
+.stars--pending .stars__fill {
+  width: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* 金色層由左往右展開，每顆星 120ms，與下面逐顆彈出的節奏對齊 */
+  .stars--play .stars__fill {
+    animation: stars-reveal calc(var(--score) * 120ms) linear both;
+  }
+
+  .stars--play .stars__fill > span {
+    animation: stars-pop 0.45s cubic-bezier(0.3, 1.6, 0.5, 1) calc(var(--i) * 120ms) both;
+  }
+
+  /* 滿分：五顆都亮完之後，一道光由左往右掃過 */
+  .stars--full.stars--play .stars__fill > span {
+    animation:
+      stars-pop 0.45s cubic-bezier(0.3, 1.6, 0.5, 1) calc(var(--i) * 120ms) both,
+      stars-glint 0.5s ease-in-out calc(750ms + var(--i) * 90ms) both;
+  }
+}
+
+/* 只寫 from：to 就是元素本身算出來的寬度（分數 / 5） */
+@keyframes stars-reveal {
+  from {
+    width: 0;
+  }
+}
+
+@keyframes stars-pop {
+  0% {
+    transform: scale(0.3);
+  }
+  60% {
+    transform: scale(1.35);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes stars-glint {
+  0%,
+  100% {
+    filter: none;
+  }
+  50% {
+    filter: brightness(1.45) drop-shadow(0 0 5px rgba(245, 179, 1, 0.85));
+  }
+}

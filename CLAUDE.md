@@ -84,11 +84,12 @@ curl -sL "https://a5108ww.github.io/?cb=$(date +%s)" -H "Cache-Control: no-cache
 
 ### assets/js/site.js
 
-單一 IIFE，最後依序呼叫 `initNav()` → `initTables()` → `initScoreCards()` → `initAlerts()` → `initCategoryNav()` → `initPostToc()`，**前三者順序有相依性**：`initScoreCards` 會把控制列插到 `.table-scroll` 之外，前提是 `initTables` 已先包好容器。
+單一 IIFE，最後依序呼叫 `initNav()` → `initTables()` → `initScoreCards()` → `initAlerts()` → `initCategoryNav()` → `initPostToc()` → `initStars()`，**前三者順序有相依性**：`initScoreCards` 會把控制列插到 `.table-scroll` 之外，前提是 `initTables` 已先包好容器。
 
 - `initAlerts()` —— 把 GitHub 警示框語法（`> [!NOTE]`、`[!TIP]`、`[!IMPORTANT]`、`[!WARNING]`、`[!CAUTION]`）轉成帶標題與顏色的提示框。kramdown 不認得這個語法，會輸出成一般引用並留著 `[!NOTE]` 字樣；文章維持 GitHub 的寫法即可，全站通用。
 - `initCategoryNav()`、`initPostToc()` —— 文章列表頁的浮動分類清單與文章頁的目錄，兩者共用 `buildFloatNav()` 建構面板、開關與捲動高亮；目錄只抓 `h2`／`h3`。
 
+- `initStars()` —— 推薦星級（`_includes/stars.html`）的動畫。星星預設就輸出最終星數，JS 只負責加 `stars--pending` 歸零、進入畫面後換 `stars--play` 逐顆亮起，滿分（`stars--full`）多一道掃光；不支援 IntersectionObserver 或開了減少動態效果時不介入。`stars.html` 的輸出**必須維持單行、星星之間不能有空白**：它嵌在 Markdown 段落中間，換行會被 kramdown 拆段；空白會讓灰、金兩層字寬不一致，半星切歪。
 - `initTables()` —— Markdown 產生的 `<table>` 沒有容器，寬表格會撐破版面；純 CSS 解不掉（`min-width` 加在 table 上時捲軸會落在父層），故用 JS 包一層 `.table-scroll`。
 - `initCategoryNav()` —— 文章列表頁右下角的浮動分類清單（只在頁面有 `.post-index` 時建立）。清單項目**從 DOM 上的 `.post-index__group h2[id]` 讀出**，刻意不再維護第四份分類表：`blog.md` 與 `index.md` 已各有一份寫死的 `ordered`，從 DOM 讀取可讓未列入 `ordered` 的分類與「未分類」自動出現。跳轉用原生錨點連結（無 JS 時仍可用），平滑捲動與固定頂欄的偏移交給 CSS 的 `scroll-behavior` / `scroll-margin-top`。
 - `initScoreCards()` —— 「主觀評分表」的漸進增強。分數維護在文章 Markdown 表格裡（無 JS 時仍讀得到原始評分），滑桿與加權總分列由 JS 動態補上。用法：在 Markdown 表格後加一行 kramdown IAL `{: .score-card}`（範例見 `_posts/2026-09-06-2026年CUV大比拚.md`）。欄位角色**由表頭文字決定、不綁順序**：表頭「權重」= 權重欄（必要）、「說明」/「備註」= 純文字欄、第 1 欄 = 面向名稱、其餘每欄各為一個受評對象。權重欄填 `+` 的列是「加扣分項」，直接加到總分、不參與加權平均。
@@ -120,6 +121,7 @@ description: "在 .NET 專案導入 Swagger 的設定步驟，含 csproj 與 Pro
 - **新增或修改文章時，一定要檢查描述存在，而且是兩個地方**：front matter 的 `description`，以及正文標題之後要先有一段說明文字才進入程式碼／指令／表格。省略 `description` 不會讓建置失敗，摘要會 fallback 到 `page.excerpt`，但這個專案的技術筆記多半是「標題 → 直接上程式碼」，抓出來的摘要會是一段指令或 mermaid 語法。
 - 別把含真實路徑、密鑰、內網位址的指令放在文章開頭 —— 沒寫 `description` 時那段會被送進 `<meta name="description">` 並被搜尋引擎索引。
 - 大幅修改舊文章時，在 front matter 加 `last_modified_at: 2026-10-31 14:00:00 +0800`，文章頁會顯示更新日期，並排進 sidebar「最近更新」。同一天內要帶時間：只寫日期會被當成 00:00，可能早於當天帶時間的 `date` 而被忽略。
+- 推薦星級用 `{% include stars.html score=4.5 %}`（0～5，可半星），可以直接寫在段落中間。不要手打 `★★★★★`：那只是靜態文字，給不了半星，螢幕閱讀器也會唸成五個符號。
 - 想換某篇的分享縮圖，在 front matter 加 `image:`；縮圖只能是 jpg/png，`.ico` 不能用（那是 favicon 的格式）。
 - 檔名必須是 `YYYY-MM-DD-標題.md`，否則不會被當成文章。
 - front matter 不可省略，缺少時標題會由檔名推導。
