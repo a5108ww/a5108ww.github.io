@@ -7,8 +7,9 @@
   滿分會多加 stars--full，在 CSS 裡多一道掃光。
 
   整段必須輸出成一行：這個 include 放在 Markdown 段落中間，
-  換行會讓 kramdown 把它拆成好幾段。星星之間也不能有空白，
+  換行會讓 kramdown 把它拆成好幾段；放在表格裡則會把那一列斷開，
+  所以最後一行結尾也要用註解吃掉檔案結尾的換行。星星之間也不能有空白，
   否則兩層的字寬對不齊，半星會切歪。
 {%- endcomment -%}
 {%- assign stars_score = include.score | default: 0 | at_least: 0 | at_most: 5 -%}
-<span class="stars{% if stars_score >= 5 %} stars--full{% endif %}" style="--score: {{ stars_score }}" role="img" aria-label="推薦 {{ stars_score }} 顆星（滿分 5）"><span class="stars__track" aria-hidden="true"><span class="stars__base"><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span></span><span class="stars__fill"><span style="--i: 0">★</span><span style="--i: 1">★</span><span style="--i: 2">★</span><span style="--i: 3">★</span><span style="--i: 4">★</span></span></span><span class="stars__num" aria-hidden="true">{{ stars_score }}</span></span>
+<span class="stars{% if stars_score >= 5 %} stars--full{% endif %}" style="--score: {{ stars_score }}" role="img" aria-label="推薦 {{ stars_score }} 顆星（滿分 5）"><span class="stars__track" aria-hidden="true"><span class="stars__base"><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span></span><span class="stars__fill"><span style="--i: 0">★</span><span style="--i: 1">★</span><span style="--i: 2">★</span><span style="--i: 3">★</span><span style="--i: 4">★</span></span></span><span class="stars__num" aria-hidden="true">{{ stars_score }}</span></span>{%- comment -%} 吃掉檔案結尾的換行：留著的話，放在表格裡會把那一列斷成兩列 {%- endcomment -%}
