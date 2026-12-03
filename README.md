@@ -85,7 +85,7 @@ description: "在 .NET 專案導入 Swagger 的設定步驟，含 csproj 與 Pro
 |---|---|
 | 後端開發 | Git、Log、OpenTelemetry、Swagger、Unit Test、資料庫、指令、.NET、區塊鏈 |
 | 基礎建設 | 自架 Server 等部署與環境主題 |
-| 工具與AI | Markdown 語法大全、AI 工具 |
+| 工具與AI | Markdown 語法大全、AI 工具筆記 |
 | 生活 | 非技術主題（旅遊、購車與汽車保養、食譜、不鏽鋼介紹） |
 
 新增或調整分類時請注意三件事：
