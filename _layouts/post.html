@@ -75,6 +75,22 @@
         </a>
         {% endif %}
       </nav>
+
+      {% comment %}
+        浮動的前後篇按鈕，固定在右下角「目錄」按鈕上方，讀到一半也能直接換篇。
+        方向與上方那組相同：左鍵 = page.previous（較舊），右鍵 = page.next（較新）。
+        不加 rel：上方那組已經提供，重複宣告沒有意義。
+        底部那組捲進畫面時，site.js 的 initFloatPager 會把這組藏起來，避免同時出現兩組；
+        沒有 JS 時按鈕維持常駐，照樣能用。
+      {% endcomment %}
+      <nav class="float-pager" aria-label="快速切換前後篇">
+        {% if page.previous %}
+        <a class="float-pager__btn" href="{{ page.previous.url | relative_url }}" aria-label="前一篇：{{ page.previous.title | escape }}" data-tip="前一篇：{{ page.previous.title | escape }}"><span aria-hidden="true">‹</span></a>
+        {% endif %}
+        {% if page.next %}
+        <a class="float-pager__btn" href="{{ page.next.url | relative_url }}" aria-label="後一篇：{{ page.next.title | escape }}" data-tip="後一篇：{{ page.next.title | escape }}"><span aria-hidden="true">›</span></a>
+        {% endif %}
+      </nav>
       {% endif %}
     </main>
 

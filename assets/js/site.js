@@ -520,6 +520,23 @@
     });
   }
 
+  /* ------------------------------------------------------------------
+     浮動的前後篇按鈕（_layouts/post.html 的 .float-pager）
+
+     按鈕本身是純 HTML/CSS，沒有 JS 也能換篇。這裡只做一件事：文章底部
+     的前後篇連結（.post-pager）捲進畫面時，把浮動按鈕藏起來，避免同一個
+     畫面出現兩組。不支援 IntersectionObserver 時不介入，按鈕維持常駐。
+     ------------------------------------------------------------------ */
+  function initFloatPager() {
+    var floating = document.querySelector('.float-pager');
+    var pager = document.querySelector('.post-pager');
+    if (!floating || !pager || !('IntersectionObserver' in window)) return;
+
+    new IntersectionObserver(function (entries) {
+      floating.classList.toggle('is-hidden', entries[0].isIntersecting);
+    }).observe(pager);
+  }
+
   initNav();
   initTables();
   initScoreCards();
@@ -527,4 +544,5 @@
   initCategoryNav();
   initPostToc();
   initStars();
+  initFloatPager();
 })();
