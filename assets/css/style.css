@@ -873,6 +873,101 @@ body {
   font-weight: 600;
 }
 
+/* 浮動的前後篇按鈕（_layouts/post.html 的 .float-pager）
+   ---------------------------------------------------------------------------
+   疊在右下角「目錄」按鈕（.float-nav）正上方，right 與 .float-nav 相同。
+   bottom 預設已讓出目錄按鈕的高度（20px 底距 + 約 34px 按鈕 + 10px 間距）；
+   標題太少的短文沒有目錄，才用 :has() 降回底部。不支援 :has() 的瀏覽器
+   會整條規則忽略，維持預設位置，頂多多留一段空隙，不會跟目錄按鈕疊在一起。
+   z-index 比 .float-nav 低一層：目錄面板展開時會蓋過按鈕，下面再把按鈕藏起來。 */
+.float-pager {
+  position: fixed;
+  right: calc(var(--sidebar-width) + var(--top-gap) + 12px);
+  bottom: 64px;
+  z-index: 1090;
+  display: flex;
+  gap: 8px;
+}
+
+body:not(:has(.float-nav)) .float-pager {
+  bottom: 20px;
+}
+
+/* is-hidden：底部的 .post-pager 已在畫面內（site.js 的 initFloatPager 切換）；
+   目錄面板展開時也藏起來，免得按鈕從面板邊緣露出一角 */
+.float-pager.is-hidden,
+body:has(.float-nav__panel:not([hidden])) .float-pager {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.float-pager__btn {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background-color: var(--panel-bg);
+  color: #fff;
+  font-size: 1.4rem;
+  line-height: 1;
+  text-decoration: none;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+}
+
+.float-pager__btn:hover,
+.float-pager__btn:focus-visible {
+  background-color: #444;
+}
+
+/* 標題提示：按鈕只有箭頭，靠這個告訴讀者會去哪一篇。
+   錨在按鈕右緣往左長，才不會超出視窗右邊；太長的標題以刪節號截斷。
+   只在有滑鼠的裝置用 hover 顯示：觸控裝置一點就換頁，提示只會閃一下。 */
+.float-pager__btn::after {
+  content: attr(data-tip);
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 8px);
+  max-width: min(320px, 70vw);
+  overflow: hidden;
+  padding: 6px 10px;
+  border-radius: 6px;
+  background-color: #222;
+  color: #fff;
+  font-size: 0.82rem;
+  line-height: 1.4;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.float-pager__btn:focus-visible::after {
+  opacity: 1;
+  visibility: visible;
+}
+
+@media (hover: hover) {
+  .float-pager__btn:hover::after {
+    opacity: 1;
+    visibility: visible;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .float-pager {
+    transition: opacity 0.2s ease, visibility 0.2s ease;
+  }
+
+  .float-pager__btn {
+    transition: background-color 0.15s ease;
+  }
+}
+
 /* 依分類分組的文章列表
    ---------------------------------------------------------------------------
    分類與分類之間水平排列（欄數依容器寬度自動增減），同分類的文章仍垂直堆疊。
@@ -1389,6 +1484,16 @@ a.reversefootnote {
   .float-nav__panel {
     width: min(210px, calc(100vw - 28px));
     max-height: min(55vh, 360px);
+  }
+
+  /* 浮動前後篇按鈕跟著目錄按鈕貼邊（14px 底距 + 約 34px 按鈕 + 10px 間距） */
+  .float-pager {
+    right: 14px;
+    bottom: 58px;
+  }
+
+  body:not(:has(.float-nav)) .float-pager {
+    bottom: 14px;
   }
 }
 
