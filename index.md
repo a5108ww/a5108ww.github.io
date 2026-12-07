@@ -20,7 +20,7 @@ title: "Shilvain's Blog"
     「最新」依有效的更新日期優先、沒有就用發布日期（規則見 updated-sort.html），
     與 sidebar 的最近更新一致；文章列表 blog.md 則維持照發布日期。
   {% endcomment %}
-  {% assign ordered = "後端開發,基礎建設,工具與AI,生活" | split: "," %}
+  {% assign ordered = "後端開發,基礎建設,工具與AI,旅遊與美食,生活" | split: "," %}
 
   <div class="cat-grid">
     {% for name in ordered %}

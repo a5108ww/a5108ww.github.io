@@ -64,11 +64,11 @@ curl -sL "https://a5108ww.github.io/?cb=$(date +%s)" -H "Cache-Control: no-cache
 
 ### 分類系統（改分類時最容易漏掉的一點）
 
-文章以 front matter 的 `categories`（大分類，一篇一類）與 `tags`（細標籤，可多個）分類。現有分類：後端開發 / 基礎建設 / 工具與AI / 生活。
+文章以 front matter 的 `categories`（大分類，一篇一類）與 `tags`（細標籤，可多個）分類。現有分類：後端開發 / 基礎建設 / 工具與AI / 旅遊與美食 / 生活。
 
 - **分類名稱不可含空白** —— Jekyll 對字串形式的 `categories` 會以空白切分，所以是「工具與AI」而非「工具與 AI」。
 - **顯示順序寫死在兩個地方，必須同步更新**：`blog.md` 與 `index.md` 開頭各有一行
-  `{% assign ordered = "後端開發,基礎建設,工具與AI,生活" | split: "," %}`。
+  `{% assign ordered = "後端開發,基礎建設,工具與AI,旅遊與美食,生活" | split: "," %}`。
   `site.categories` 沒有穩定排序，故明確指定；漏改不會出錯——未列入的分類自動補在後方，無分類文章歸入「未分類」，文章不會消失。
 - **分類不影響網址** —— permalink 為 `/:year/:month/:day/:title.html`，不含 `:categories`，調整分類不會產生死連結。
 - 首頁的分類卡片（篇數、最新文章）由 `site.categories` 自動帶入，新增文章不需回頭改 `index.md`。
