@@ -537,6 +537,27 @@
     }).observe(pager);
   }
 
+  /* ------------------------------------------------------------------
+     Google 地圖連結另開分頁
+
+     店家筆記裡的地圖是「看完位置還要回來繼續讀」的連結，在原分頁打開
+     會把讀者帶離文章。Markdown 連結無法統一指定 target，逐一加 kramdown
+     IAL 又容易漏，所以在這裡依網址判斷，新文章不必多寫任何東西。
+     只處理地圖；其他外部連結維持原分頁開啟。沒有 JS 時連結照樣能用。
+     ------------------------------------------------------------------ */
+  var MAP_LINK = /^(?:(?:www\.)?google\.[a-z.]+\/maps|maps\.google\.[a-z.]+\/|maps\.app\.goo\.gl\/|goo\.gl\/maps)/i;
+
+  function initMapLinks() {
+    var links = document.querySelectorAll('.main-content a[href^="http"]');
+    Array.prototype.forEach.call(links, function (link) {
+      if (!MAP_LINK.test(link.host + link.pathname)) return;
+
+      link.target = '_blank';
+      // 保留連結原有的 rel，只補上 noopener，讓新分頁無法操作原頁面
+      if (!/\bnoopener\b/.test(link.rel)) link.rel = (link.rel + ' noopener').trim();
+    });
+  }
+
   initNav();
   initTables();
   initScoreCards();
@@ -545,4 +566,5 @@
   initPostToc();
   initStars();
   initFloatPager();
+  initMapLinks();
 })();
