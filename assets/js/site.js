@@ -558,12 +558,263 @@
     });
   }
 
+  /* ------------------------------------------------------------------
+     文章切換面板（文章頁右下角「文章」按鈕）
+
+     按鈕放在「目錄」左邊同一排：沿用 initPostToc 建好的 .float-nav，把目錄
+     按鈕包進 .float-nav__row 再插入「文章」按鈕；沒有目錄的短文就自己建一個
+     .float-nav。兩個面板疊在同一個容器裡，一次只開一個。
+
+     文章清單在第一次打開時才讀取文章列表頁（post.html 的 data-post-index），
+     從 .post-index__group 取分類、文章與標籤，分類順序因此只維護在 blog.md，
+     不再多一份要同步的分類表；讀過一次就留著，不再重抓。
+     沒有 JS 時不顯示（目錄按鈕同樣需要 JS），導覽列的「文章列表」仍可用。
+     ------------------------------------------------------------------ */
+  function normalizePath(path) {
+    try { path = decodeURIComponent(path); } catch (e) { /* 保留原字串 */ }
+    return path.replace(/\.html$/, '').replace(/\/$/, '');
+  }
+
+  function initPostSwitcher() {
+    var article = document.querySelector('.post-article[data-post-index]');
+    if (!article || !window.fetch || !window.DOMParser) return;
+    var indexUrl = new URL(article.getAttribute('data-post-index'), location.href).href;
+
+    // 容器：有目錄就共用，沒有就自建一個（位置、z-index 都沿用 .float-nav）
+    var nav = document.querySelector('.float-nav');
+    var tocToggle = nav ? nav.querySelector('.float-nav__toggle') : null;
+    if (!nav) {
+      nav = document.createElement('nav');
+      nav.className = 'float-nav';
+      nav.setAttribute('aria-label', '切換文章');
+      document.body.appendChild(nav);
+    }
+
+    var row = document.createElement('div');
+    row.className = 'float-nav__row';
+    nav.insertBefore(row, nav.firstChild); // column-reverse：第一個子元素在最下面
+
+    var toggle = document.createElement('button');
+    toggle.type = 'button';
+    toggle.className = 'float-nav__toggle';
+    toggle.setAttribute('aria-controls', 'post-switcher-panel');
+    toggle.innerHTML = '<span class="post-switcher__icon" aria-hidden="true"></span><span>文章</span>';
+    row.appendChild(toggle);
+    if (tocToggle) row.appendChild(tocToggle);
+
+    var panel = document.createElement('div');
+    panel.className = 'float-nav__panel post-switcher__panel';
+    panel.id = 'post-switcher-panel';
+    panel.innerHTML =
+      '<div class="post-switcher__head">' +
+      '<p class="float-nav__title">切換文章</p>' +
+      '<input class="post-switcher__search" type="search" placeholder="搜尋標題或標籤…" aria-label="搜尋文章標題或標籤" autocomplete="off">' +
+      '</div>' +
+      '<div class="post-switcher__groups"></div>' +
+      '<p class="post-switcher__status">載入中…</p>';
+    nav.appendChild(panel);
+
+    var search = panel.querySelector('.post-switcher__search');
+    var groupsEl = panel.querySelector('.post-switcher__groups');
+    var status = panel.querySelector('.post-switcher__status');
+    var groups = []; // { open, button, list, items: [{ li, text }] }
+    var loaded = false;
+    var loading = false;
+
+    function showStatus(text) {
+      status.textContent = text;
+      status.hidden = !text;
+    }
+
+    function setGroupOpen(group, open) {
+      group.button.setAttribute('aria-expanded', open ? 'true' : 'false');
+      group.list.hidden = !open;
+    }
+
+    function render(doc) {
+      var here = normalizePath(location.pathname);
+      var current = null;
+
+      Array.prototype.forEach.call(doc.querySelectorAll('.post-index__group'), function (section) {
+        var heading = section.querySelector('h2');
+        var links = section.querySelectorAll('.post-index__link');
+        if (!heading || !links.length) return;
+        var name = heading.id || heading.firstChild.textContent.trim();
+
+        var button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'post-switcher__cat';
+        button.innerHTML = '<span class="post-switcher__caret" aria-hidden="true"></span>';
+        var label = document.createElement('span');
+        label.className = 'post-switcher__cat-name';
+        label.textContent = name;
+        var count = document.createElement('span');
+        count.className = 'float-nav__count';
+        count.textContent = links.length;
+        button.appendChild(label);
+        button.appendChild(count);
+
+        var list = document.createElement('ul');
+        list.className = 'float-nav__list';
+        var group = { open: false, button: button, list: list, items: [] };
+
+        Array.prototype.forEach.call(links, function (src) {
+          var url = new URL(src.getAttribute('href'), indexUrl);
+          var tags = Array.prototype.map.call(
+            src.parentNode.querySelectorAll('.tag'), function (t) { return t.textContent.trim(); });
+
+          var a = document.createElement('a');
+          a.href = url.href;
+          var title = document.createElement('span');
+          title.className = 'float-nav__name';
+          title.textContent = src.textContent.trim();
+          a.appendChild(title);
+
+          if (normalizePath(url.pathname) === here) {
+            a.classList.add('is-current');
+            a.setAttribute('aria-current', 'page');
+            group.open = true;
+            current = a;
+          }
+
+          var li = document.createElement('li');
+          li.appendChild(a);
+          list.appendChild(li);
+          group.items.push({ li: li, link: a, text: (title.textContent + ' ' + tags.join(' ') + ' ' + name).toLowerCase() });
+        });
+
+        button.addEventListener('click', function () {
+          group.open = !group.open;
+          setGroupOpen(group, group.open);
+        });
+
+        var wrap = document.createElement('div');
+        wrap.className = 'post-switcher__group';
+        wrap.appendChild(button);
+        wrap.appendChild(list);
+        groupsEl.appendChild(wrap);
+        group.wrap = wrap;
+        setGroupOpen(group, group.open);
+        groups.push(group);
+      });
+
+      loaded = true;
+      showStatus(groups.length ? '' : '目前沒有其他文章。');
+      if (current) scrollIntoPanel(current);
+    }
+
+    // 把目前這篇捲到清單可視範圍的中間（扣掉固定在頂端的標題與搜尋框）
+    function scrollIntoPanel(el) {
+      var head = panel.querySelector('.post-switcher__head').offsetHeight;
+      var p = panel.getBoundingClientRect();
+      var r = el.getBoundingClientRect();
+      panel.scrollTop += (r.top - p.top - head) - (panel.clientHeight - head - r.height) / 2;
+    }
+
+    // 搜尋：每個關鍵字都要出現在標題、標籤或分類名裡；有輸入時展開所有分類
+    function filter() {
+      var terms = search.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+      var shown = 0;
+      groups.forEach(function (group) {
+        var visible = 0;
+        group.items.forEach(function (item) {
+          var match = terms.every(function (t) { return item.text.indexOf(t) !== -1; });
+          item.li.hidden = !match;
+          if (match) visible++;
+        });
+        group.wrap.hidden = visible === 0;
+        setGroupOpen(group, terms.length ? visible > 0 : group.open);
+        shown += visible;
+      });
+      if (loaded) showStatus(shown ? '' : '找不到符合的文章。');
+    }
+
+    function load() {
+      if (loaded || loading) return;
+      loading = true;
+      fetch(indexUrl)
+        .then(function (res) {
+          if (!res.ok) throw new Error(res.status);
+          return res.text();
+        })
+        .then(function (html) {
+          render(new DOMParser().parseFromString(html, 'text/html'));
+          if (search.value) filter();
+        })
+        .catch(function () {
+          status.innerHTML = '';
+          status.appendChild(document.createTextNode('無法載入文章清單，請改用'));
+          var link = document.createElement('a');
+          link.href = indexUrl;
+          link.textContent = '文章列表';
+          status.appendChild(link);
+          status.appendChild(document.createTextNode('。'));
+          status.hidden = false;
+        })
+        .then(function () { loading = false; });
+    }
+
+    function isOpen() {
+      return !panel.hidden;
+    }
+
+    function setOpen(open) {
+      panel.hidden = !open;
+      toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+      toggle.setAttribute('aria-label', open ? '收合文章清單' : '展開文章清單');
+      if (!open) return;
+
+      load();
+      // 一次只開一個面板：目錄開著就收起來（走它自己的開關，狀態才一致）
+      if (tocToggle && tocToggle.getAttribute('aria-expanded') === 'true') tocToggle.click();
+      // 有實體鍵盤的裝置直接可以打字；觸控裝置不自動聚焦，免得鍵盤彈出蓋住清單
+      if (window.matchMedia && window.matchMedia('(hover: hover)').matches) search.focus();
+      var current = panel.querySelector('.is-current');
+      if (current) scrollIntoPanel(current);
+    }
+
+    toggle.addEventListener('click', function (e) {
+      e.stopPropagation();
+      setOpen(!isOpen());
+    });
+
+    // 打開目錄時把這個面板收起來。這個監聽在目錄自己的監聽之後執行，
+    // 此時 aria-expanded 已是新狀態；只在「目錄被打開」時收，否則上面
+    // setOpen(true) 替目錄收合時也會連帶把自己關掉。
+    if (tocToggle) {
+      tocToggle.addEventListener('click', function () {
+        if (tocToggle.getAttribute('aria-expanded') === 'true') setOpen(false);
+      });
+    }
+
+    search.addEventListener('input', filter);
+    search.addEventListener('keydown', function (e) {
+      if (e.key !== 'Enter') return;
+      var first = panel.querySelector('.float-nav__list li:not([hidden]) a');
+      if (first && search.value.trim()) location.href = first.href; // Enter 直接開第一筆結果
+    });
+
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && isOpen()) {
+        setOpen(false);
+        toggle.focus();
+      }
+    });
+
+    document.addEventListener('click', function (e) {
+      if (isOpen() && !panel.contains(e.target) && !toggle.contains(e.target)) setOpen(false);
+    });
+
+    setOpen(false);
+  }
+
   initNav();
   initTables();
   initScoreCards();
   initAlerts();
   initCategoryNav();
   initPostToc();
+  initPostSwitcher(); // 要在 initPostToc 之後：會把目錄按鈕搬進同一排
   initStars();
   initFloatPager();
   initMapLinks();

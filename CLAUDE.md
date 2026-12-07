@@ -84,13 +84,14 @@ curl -sL "https://a5108ww.github.io/?cb=$(date +%s)" -H "Cache-Control: no-cache
 
 ### assets/js/site.js
 
-單一 IIFE，最後依序呼叫 `initNav()` → `initTables()` → `initScoreCards()` → `initAlerts()` → `initCategoryNav()` → `initPostToc()` → `initStars()` → `initFloatPager()` → `initMapLinks()`，**前三者順序有相依性**：`initScoreCards` 會把控制列插到 `.table-scroll` 之外，前提是 `initTables` 已先包好容器。
+單一 IIFE，最後依序呼叫 `initNav()` → `initTables()` → `initScoreCards()` → `initAlerts()` → `initCategoryNav()` → `initPostToc()` → `initPostSwitcher()` → `initStars()` → `initFloatPager()` → `initMapLinks()`，**前三者順序有相依性**：`initScoreCards` 會把控制列插到 `.table-scroll` 之外，前提是 `initTables` 已先包好容器。`initPostSwitcher` 也必須在 `initPostToc` 之後：它會把目錄按鈕搬進同一排。
 
 - `initAlerts()` —— 把 GitHub 警示框語法（`> [!NOTE]`、`[!TIP]`、`[!IMPORTANT]`、`[!WARNING]`、`[!CAUTION]`）轉成帶標題與顏色的提示框。kramdown 不認得這個語法，會輸出成一般引用並留著 `[!NOTE]` 字樣；文章維持 GitHub 的寫法即可，全站通用。
 - `initCategoryNav()`、`initPostToc()` —— 文章列表頁的浮動分類清單與文章頁的目錄，兩者共用 `buildFloatNav()` 建構面板、開關與捲動高亮；目錄只抓 `h2`／`h3`。
 
 - `initStars()` —— 推薦星級（`_includes/stars.html`）的動畫。星星預設就輸出最終星數，JS 只負責加 `stars--pending` 歸零、進入畫面後換 `stars--play` 逐顆亮起，滿分（`stars--full`）多一道掃光；不支援 IntersectionObserver 或開了減少動態效果時不介入。`stars.html` 的輸出**必須維持單行、星星之間不能有空白**：它嵌在 Markdown 段落中間，換行會被 kramdown 拆段；空白會讓灰、金兩層字寬不一致，半星切歪。
 - `initFloatPager()` —— 文章頁右下角「目錄」上方的浮動前後篇按鈕（`_layouts/post.html` 的 `.float-pager`）。按鈕是純 HTML/CSS，沒有 JS 也能換篇；JS 只負責在底部的 `.post-pager` 捲進畫面時加 `is-hidden` 把它藏起來。位置靠 CSS 的 `bottom` 讓出目錄按鈕的高度，**改了 `.float-nav__toggle` 的尺寸或 `.float-nav` 的位置，要一併調整 `.float-pager` 的 `bottom`（桌機與手機各一處）**；沒有目錄的頁面用 `:has()` 降回底部。
+- `initPostSwitcher()` —— 文章頁右下角「文章」按鈕，與「目錄」並排在 `.float-nav__row`（沿用 `initPostToc` 建好的 `.float-nav`，沒有目錄時自建）。面板含搜尋框（比對標題、標籤、分類名，Enter 開第一筆）與依分類分組的文章清單，目前這篇所在分類預設展開並標示。**文章清單在第一次打開時 fetch 文章列表頁（`post.html` 的 `data-post-index`）解析 `.post-index__group` 而來**，分類順序因此只維護在 `blog.md`，不要在 layout 裡另外用 Liquid 輸出一份清單；改了 `blog.md` 的 `.post-index__group`、`.post-index__link`、`.tag` 結構時要一併確認這裡。兩個面板一次只開一個。
 - `initMapLinks()` —— 內容區（`.main-content`）裡連到 Google 地圖的連結自動加 `target="_blank"` 與 `rel="noopener"`，讀者看完位置可以回到文章。**依網址判斷，文章裡照一般 Markdown 連結寫即可，不必加 IAL**；其他外部連結刻意維持原分頁開啟。
 - `initTables()` —— Markdown 產生的 `<table>` 沒有容器，寬表格會撐破版面；純 CSS 解不掉（`min-width` 加在 table 上時捲軸會落在父層），故用 JS 包一層 `.table-scroll`。
 - `initCategoryNav()` —— 文章列表頁右下角的浮動分類清單（只在頁面有 `.post-index` 時建立）。清單項目**從 DOM 上的 `.post-index__group h2[id]` 讀出**，刻意不再維護第四份分類表：`blog.md` 與 `index.md` 已各有一份寫死的 `ordered`，從 DOM 讀取可讓未列入 `ordered` 的分類與「未分類」自動出現。跳轉用原生錨點連結（無 JS 時仍可用），平滑捲動與固定頂欄的偏移交給 CSS 的 `scroll-behavior` / `scroll-margin-top`。
