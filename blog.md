@@ -1,7 +1,7 @@
 ---
 layout: default
 title: "我的文章列表"
-description: "依分類整理的全部文章，涵蓋後端開發、基礎建設、工具與AI，以及生活紀錄。"
+description: "依分類整理的全部文章，涵蓋後端開發、基礎建設、工具與AI、旅遊與美食，以及生活紀錄。"
 ---
 
 # 我的文章
@@ -10,7 +10,7 @@ description: "依分類整理的全部文章，涵蓋後端開發、基礎建設
   分類的顯示順序。site.categories 本身沒有穩定排序，
   因此在此明確指定；未列於此的分類會在下方自動補上，不會遺漏。
 {% endcomment %}
-{% assign ordered = "後端開發,基礎建設,工具與AI,生活" | split: "," %}
+{% assign ordered = "後端開發,基礎建設,工具與AI,旅遊與美食,生活" | split: "," %}
 
 <div class="post-index">
 
