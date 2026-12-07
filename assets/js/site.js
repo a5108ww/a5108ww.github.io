@@ -559,16 +559,20 @@
   }
 
   /* ------------------------------------------------------------------
-     文章切換面板（文章頁右下角「文章」按鈕）
+     文章切換面板（所有頁面右下角的「文章」按鈕）
 
-     按鈕放在「目錄」左邊同一排：沿用 initPostToc 建好的 .float-nav，把目錄
-     按鈕包進 .float-nav__row 再插入「文章」按鈕；沒有目錄的短文就自己建一個
-     .float-nav。兩個面板疊在同一個容器裡，一次只開一個。
+     按鈕放在既有浮動按鈕的左邊同一排：文章頁是「目錄」（initPostToc）、
+     文章列表頁是「分類」（initCategoryNav）。沿用它們建好的 .float-nav，
+     把原本的按鈕包進 .float-nav__row 再插入「文章」按鈕；首頁、作品集這類
+     沒有浮動按鈕的頁面就自己建一個 .float-nav。兩個面板疊在同一個容器裡，
+     一次只開一個。
 
-     文章清單在第一次打開時才讀取文章列表頁（post.html 的 data-post-index），
+     文章清單在第一次打開時才讀取文章列表頁（head.html 的 meta post-index），
      從 .post-index__group 取分類、文章與標籤，分類順序因此只維護在 blog.md，
-     不再多一份要同步的分類表；讀過一次就留著，不再重抓。
-     沒有 JS 時不顯示（目錄按鈕同樣需要 JS），導覽列的「文章列表」仍可用。
+     不再多一份要同步的分類表；讀過一次就留著，不再重抓。人已經在文章列表頁
+     時直接讀目前的頁面，不另外發請求。
+     文章頁會標示並展開目前這篇；其他頁面沒有「目前這篇」，分類全部收合。
+     沒有 JS 時不顯示（目錄、分類按鈕同樣需要 JS），導覽列的「文章列表」仍可用。
      ------------------------------------------------------------------ */
   function normalizePath(path) {
     try { path = decodeURIComponent(path); } catch (e) { /* 保留原字串 */ }
@@ -576,13 +580,13 @@
   }
 
   function initPostSwitcher() {
-    var article = document.querySelector('.post-article[data-post-index]');
-    if (!article || !window.fetch || !window.DOMParser) return;
-    var indexUrl = new URL(article.getAttribute('data-post-index'), location.href).href;
+    var meta = document.querySelector('meta[name="post-index"]');
+    if (!meta || !window.fetch || !window.DOMParser) return;
+    var indexUrl = new URL(meta.getAttribute('content'), location.href).href;
 
-    // 容器：有目錄就共用，沒有就自建一個（位置、z-index 都沿用 .float-nav）
+    // 容器：頁面已有目錄或分類按鈕就共用，沒有就自建一個（位置、z-index 都沿用 .float-nav）
     var nav = document.querySelector('.float-nav');
-    var tocToggle = nav ? nav.querySelector('.float-nav__toggle') : null;
+    var siblingToggle = nav ? nav.querySelector('.float-nav__toggle') : null;
     if (!nav) {
       nav = document.createElement('nav');
       nav.className = 'float-nav';
@@ -600,7 +604,7 @@
     toggle.setAttribute('aria-controls', 'post-switcher-panel');
     toggle.innerHTML = '<span class="post-switcher__icon" aria-hidden="true"></span><span>文章</span>';
     row.appendChild(toggle);
-    if (tocToggle) row.appendChild(tocToggle);
+    if (siblingToggle) row.appendChild(siblingToggle);
 
     var panel = document.createElement('div');
     panel.className = 'float-nav__panel post-switcher__panel';
@@ -656,7 +660,7 @@
 
         var list = document.createElement('ul');
         list.className = 'float-nav__list';
-        var group = { open: false, button: button, list: list, items: [] };
+        var group = { open: false, button: button, list: list, count: count, items: [] };
 
         Array.prototype.forEach.call(links, function (src) {
           var url = new URL(src.getAttribute('href'), indexUrl);
@@ -723,6 +727,8 @@
           if (match) visible++;
         });
         group.wrap.hidden = visible === 0;
+        // 搜尋中顯示符合的篇數，清空後回到分類總篇數
+        group.count.textContent = terms.length ? visible : group.items.length;
         setGroupOpen(group, terms.length ? visible > 0 : group.open);
         shown += visible;
       });
@@ -731,6 +737,11 @@
 
     function load() {
       if (loaded || loading) return;
+      // 已經在文章列表頁：清單就在眼前，直接讀目前的頁面
+      if (document.querySelector('.post-index__group')) {
+        render(document);
+        return;
+      }
       loading = true;
       fetch(indexUrl)
         .then(function (res) {
@@ -765,8 +776,8 @@
       if (!open) return;
 
       load();
-      // 一次只開一個面板：目錄開著就收起來（走它自己的開關，狀態才一致）
-      if (tocToggle && tocToggle.getAttribute('aria-expanded') === 'true') tocToggle.click();
+      // 一次只開一個面板：目錄或分類開著就收起來（走它自己的開關，狀態才一致）
+      if (siblingToggle && siblingToggle.getAttribute('aria-expanded') === 'true') siblingToggle.click();
       // 有實體鍵盤的裝置直接可以打字；觸控裝置不自動聚焦，免得鍵盤彈出蓋住清單
       if (window.matchMedia && window.matchMedia('(hover: hover)').matches) search.focus();
       var current = panel.querySelector('.is-current');
@@ -778,12 +789,12 @@
       setOpen(!isOpen());
     });
 
-    // 打開目錄時把這個面板收起來。這個監聽在目錄自己的監聽之後執行，
-    // 此時 aria-expanded 已是新狀態；只在「目錄被打開」時收，否則上面
-    // setOpen(true) 替目錄收合時也會連帶把自己關掉。
-    if (tocToggle) {
-      tocToggle.addEventListener('click', function () {
-        if (tocToggle.getAttribute('aria-expanded') === 'true') setOpen(false);
+    // 打開目錄或分類時把這個面板收起來。這個監聽在對方自己的監聽之後執行，
+    // 此時 aria-expanded 已是新狀態；只在「對方被打開」時收，否則上面
+    // setOpen(true) 替對方收合時也會連帶把自己關掉。
+    if (siblingToggle) {
+      siblingToggle.addEventListener('click', function () {
+        if (siblingToggle.getAttribute('aria-expanded') === 'true') setOpen(false);
       });
     }
 
@@ -814,7 +825,7 @@
   initAlerts();
   initCategoryNav();
   initPostToc();
-  initPostSwitcher(); // 要在 initPostToc 之後：會把目錄按鈕搬進同一排
+  initPostSwitcher(); // 要在 initCategoryNav、initPostToc 之後：會把它們的按鈕搬進同一排
   initStars();
   initFloatPager();
   initMapLinks();

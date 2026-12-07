@@ -76,6 +76,13 @@
 <script src="{{ '/assets/js/site.js' | relative_url }}?v={{ asset_version }}" defer></script>
 
 {%- comment -%}
+  文章列表頁的網址。右下角的「文章」切換面板（site.js 的 initPostSwitcher）
+  第一次打開時會讀這一頁的分類、文章與標籤，分類順序因此只維護在 blog.md 一處。
+  放在這裡而不是個別 layout，所有頁面（首頁、文章列表、作品集、文章頁）才都有。
+{%- endcomment %}
+<meta name="post-index" content="{{ '/blog.html' | relative_url }}">
+
+{%- comment -%}
   Mermaid 圖表與數學公式：kramdown 只會把它們輸出成一般程式碼與純文字，
   要靠前端函式庫才畫得出來。兩個函式庫都不小（Mermaid 約 1 MB），
   所以只在 front matter 寫了 mermaid: true / math: true 的文章才載入，
