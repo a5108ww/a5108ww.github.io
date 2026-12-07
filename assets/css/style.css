@@ -1213,6 +1213,136 @@ a.reversefootnote {
   display: none;
 }
 
+/* 文章頁的「文章」切換面板（site.js 的 initPostSwitcher）
+   ---------------------------------------------------------------------------
+   「文章」與「目錄」兩顆按鈕並排在 .float-nav__row；兩個面板疊在同一個
+   .float-nav 裡，一次只開一個。列高與單顆按鈕相同，.float-pager 的位置不必改。 */
+.float-nav__row {
+  display: flex;
+  gap: 8px;
+}
+
+/* 文件圖示：外框 + 兩條橫線，與目錄的三條線區隔 */
+.post-switcher__icon {
+  position: relative;
+  width: 12px;
+  height: 14px;
+  box-sizing: border-box;
+  border: 2px solid currentColor;
+  border-radius: 2px;
+}
+
+.post-switcher__icon::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 2px;
+  right: 2px;
+  height: 2px;
+  background-color: currentColor;
+  box-shadow: 0 3px 0 currentColor;
+}
+
+/* 文章標題比目錄的段落名長，面板放寬一些。
+   上方內距改由 .post-switcher__head 提供：標題與搜尋框要固定在面板頂端，
+   捲到清單中段（打開時會自動捲到目前這篇）也看得到搜尋框。 */
+.post-switcher__panel {
+  width: 270px;
+  padding-top: 0;
+}
+
+.post-switcher__head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding-top: 14px;
+  background-color: var(--panel-bg);
+}
+
+.post-switcher__search {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  margin-bottom: 8px;
+  padding: 8px 10px;
+  border: 1px solid var(--panel-line);
+  border-radius: 6px;
+  background-color: #262626;
+  color: #fff;
+  font: inherit;
+  font-size: 0.85rem;
+}
+
+.post-switcher__search::placeholder {
+  color: #9aa3ad;
+}
+
+.post-switcher__search:focus {
+  border-color: var(--accent);
+  outline: none;
+}
+
+.post-switcher__cat {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  margin-top: 4px;
+  padding: 6px 4px;
+  border: 0;
+  border-radius: 5px;
+  background: none;
+  color: #fff;
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+.post-switcher__cat:hover {
+  background-color: #3f3f3f;
+}
+
+.post-switcher__cat-name {
+  flex: 1;
+}
+
+/* 收合時向右、展開時向下的三角形 */
+.post-switcher__caret {
+  width: 0;
+  height: 0;
+  border-top: 4px solid transparent;
+  border-bottom: 4px solid transparent;
+  border-left: 6px solid currentColor;
+}
+
+.post-switcher__cat[aria-expanded="true"] .post-switcher__caret {
+  transform: rotate(90deg);
+}
+
+/* 長標題一行截斷，滑過不換行撐高清單 */
+.post-switcher__panel .float-nav__name {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.post-switcher__panel .float-nav__list {
+  margin-bottom: 4px;
+  padding-left: 10px;
+}
+
+.post-switcher__status {
+  margin: 8px 4px 2px;
+  color: #9aa3ad;
+  font-size: 0.85rem;
+}
+
+.post-switcher__status a {
+  color: var(--accent);
+}
+
 .float-nav__title {
   margin: 0 0 8px;
   color: var(--accent);
@@ -1484,6 +1614,10 @@ a.reversefootnote {
   .float-nav__panel {
     width: min(210px, calc(100vw - 28px));
     max-height: min(55vh, 360px);
+  }
+
+  .post-switcher__panel {
+    width: min(270px, calc(100vw - 28px));
   }
 
   /* 浮動前後篇按鈕跟著目錄按鈕貼邊（14px 底距 + 約 34px 按鈕 + 10px 間距） */

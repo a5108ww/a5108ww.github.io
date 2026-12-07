@@ -12,7 +12,12 @@
     {% include header.html %}
 
     <main class="main-content">
-      <article class="post-article">
+      {% comment %}
+        data-post-index：文章列表頁的網址。右下角「文章」切換面板（site.js 的
+        initPostSwitcher）第一次打開時會讀這一頁的分類與文章清單，
+        分類順序因此只維護在 blog.md 一處。
+      {% endcomment %}
+      <article class="post-article" data-post-index="{{ '/blog.html' | relative_url }}">
         <header class="post-header">
           <h1>{{ page.title }}</h1>
           {% include updated-date.html post=page %}
