@@ -22,6 +22,104 @@
   --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC",
                "PingFang TC", "Microsoft JhengHei", sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* ------------------------------------------------------------------
+     內容區配色（淺色）。深色值在下方 html[data-theme="dark"] 覆寫。
+     左側 header、右側 sidebar 與右下角浮動按鈕本來就是深色面板，
+     兩種模式共用，不走這組變數。新增顏色時請加在這裡並補上深色值，
+     不要再寫死色碼，否則晚上模式會出現一塊白底。
+     ------------------------------------------------------------------ */
+  color-scheme: light;
+
+  --bg: #fff;
+  --text: #222;
+  --text-quote: #444;         /* 引用區塊 */
+  --text-secondary: #555d66;  /* 首頁導言、評分表數值與按鈕 */
+  --text-tertiary: #666;      /* 文章底部分類／標籤列 */
+  --caption: #7d858f;         /* 照片圖說、註腳 */
+  --tag-text: #5a6572;
+  --badge-text: #5f6875;
+  --title-link: #1a4d80;      /* 卡片與列表中的文章標題 */
+  --link: #0000ee;            /* 內文連結，與瀏覽器預設相同 */
+  --link-visited: #551a8b;
+
+  --surface: #fff;            /* 單字卡 */
+  --surface-sunken: #f6f8fa;  /* 程式碼區塊、引用、系列導覽 */
+  --surface-muted: #f4f6f8;   /* 標籤、插圖底色 */
+  --code-inline-bg: #f0f2f4;
+  --card-bg: #fbfcfd;
+  --card-hover-bg: #f4f9ff;
+  --accent-soft: #eef6ff;
+  --thead-bg: #f2f4f6;
+  --tfoot-bg: #f8fafc;
+  --track-bg: #e6eaee;        /* 評分表長條的底 */
+  --badge-bg: #eef1f4;
+  --highlight-bg: #fff8d6;    /* 註腳跳轉標亮 */
+
+  --border: #e2e6ea;
+  --border-strong: #ddd;      /* 表格格線、單字卡 */
+  --divider: #e5e8eb;
+  --divider-soft: #eceff2;
+  --border-dashed: #c9d1d9;
+  --border-button: #d7dde3;
+  --tag-border: #d6dae0;
+
+  --star-off: #d5d9df;
+
+  /* 警示框配色同 GitHub */
+  --alert-note: #0969da;
+  --alert-tip: #1a7f37;
+  --alert-important: #8250df;
+  --alert-warning: #9a6700;
+  --alert-caution: #cf222e;
+}
+
+/* 晚上模式。data-theme 由 _includes/head.html 的內嵌腳本在畫面出現前設定
+   （依訪客裝置時間 17:00–08:00，或讀者手動選的模式），因此不會先閃一下白底。 */
+html[data-theme="dark"] {
+  color-scheme: dark; /* 讓捲軸、表單控制項、勾選框也跟著變深 */
+
+  --bg: #16181b;
+  --text: #e3e6ea;
+  --text-muted: #9aa3ad;
+  --text-quote: #c3cad2;
+  --text-secondary: #aeb6bf;
+  --text-tertiary: #9aa3ad;
+  --caption: #8f98a2;
+  --tag-text: #aeb6bf;
+  --badge-text: #aeb6bf;
+  --title-link: #7cc0ff;
+  --link: #6cb6ff;
+  --link-visited: #b392f0;
+
+  --surface: #1f2226;
+  --surface-sunken: #1f2226;
+  --surface-muted: #262a2f;
+  --code-inline-bg: #2a2e34;
+  --card-bg: #1d2024;
+  --card-hover-bg: #1f2a36;
+  --accent-soft: #1c2c3d;
+  --thead-bg: #24282d;
+  --tfoot-bg: #22262b;
+  --track-bg: #353a41;
+  --badge-bg: #2c3137;
+  --highlight-bg: #3b3417;
+
+  --border: #343a41;
+  --border-strong: #3d434a;
+  --divider: #30353b;
+  --divider-soft: #2a2f35;
+  --border-dashed: #4a5058;
+  --border-button: #444a52;
+  --tag-border: #3b4148;
+
+  --star-off: #4a5058;
+
+  --alert-note: #4493f8;
+  --alert-tip: #3fb950;
+  --alert-important: #ab7df8;
+  --alert-warning: #d29922;
+  --alert-caution: #f85149;
 }
 
 /* ==========================================================================
@@ -43,7 +141,17 @@ body {
   font-family: var(--font-sans);
   font-size: 16px;
   line-height: 1.75; /* 中文閱讀需要較寬鬆的行高 */
-  color: #222;
+  color: var(--text);
+  background-color: var(--bg);
+}
+
+/* 內文連結。:where() 讓權重歸零，卡片標題、標籤等自己有指定顏色的連結不受影響 */
+:where(.main-content a) {
+  color: var(--link);
+}
+
+:where(.main-content a:visited) {
+  color: var(--link-visited);
 }
 
 /* 版心容器
@@ -125,6 +233,49 @@ body {
 
 .site-nav a:hover {
   color: var(--accent);
+}
+
+/* 站名右側的按鈕群：模式切換（兩種版面都有）＋漢堡選單（僅手機） */
+.site-header__actions {
+  display: flex;
+  align-items: center;
+}
+
+/* 白天／晚上模式切換。依 html 的 data-theme-mode 只顯示一個圖示；
+   沒有 JS 時 head.html 的腳本不會執行、屬性不存在，整顆按鈕隱藏（按了也沒作用） */
+.theme-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #fff;
+  cursor: pointer;
+}
+
+html:not([data-theme-mode]) .theme-toggle {
+  display: none;
+}
+
+.theme-toggle:hover,
+.theme-toggle:focus-visible {
+  color: var(--accent);
+}
+
+.theme-toggle__icon {
+  display: none;
+  width: 20px;
+  height: 20px;
+}
+
+html[data-theme-mode="auto"] .theme-toggle__icon--auto,
+html[data-theme-mode="light"] .theme-toggle__icon--light,
+html[data-theme-mode="dark"] .theme-toggle__icon--dark {
+  display: block;
 }
 
 /* 漢堡按鈕：桌機版不需要，僅在手機版顯示 */
@@ -237,7 +388,7 @@ body {
 .main-content pre {
   overflow-x: auto;
   padding: 12px;
-  background-color: #f6f8fa;
+  background-color: var(--surface-sunken);
   border-radius: 6px;
 }
 
@@ -249,7 +400,7 @@ body {
 /* 行內程式碼（不含程式碼區塊內的） */
 .main-content :not(pre) > code {
   padding: 0.15em 0.35em;
-  background-color: #f0f2f4;
+  background-color: var(--code-inline-bg);
   border-radius: 4px;
 }
 
@@ -259,8 +410,8 @@ body {
   padding: 14px 18px;
   border-left: 4px solid var(--accent);
   border-radius: 0 6px 6px 0;
-  background-color: #f6f8fa;
-  color: #444;
+  background-color: var(--surface-sunken);
+  color: var(--text-quote);
   font-size: 0.96rem;
 }
 
@@ -308,9 +459,9 @@ body {
   width: 100%;
   aspect-ratio: 16 / 9;
   object-fit: cover;
-  border: 1px solid #e2e6ea;
+  border: 1px solid var(--border);
   border-radius: 6px;
-  background-color: #f4f6f8;
+  background-color: var(--surface-muted);
 }
 
 .shot figcaption {
@@ -347,7 +498,7 @@ body {
 
 .photo figcaption {
   margin-top: 6px;
-  color: #7d858f;
+  color: var(--caption);
   font-size: 0.84rem;
 }
 
@@ -393,17 +544,17 @@ body {
   font-weight: 600;
 }
 
-.main-content blockquote.md-alert--note      { border-left-color: #0969da; }
-.main-content blockquote.md-alert--tip       { border-left-color: #1a7f37; }
-.main-content blockquote.md-alert--important { border-left-color: #8250df; }
-.main-content blockquote.md-alert--warning   { border-left-color: #9a6700; }
-.main-content blockquote.md-alert--caution   { border-left-color: #cf222e; }
+.main-content blockquote.md-alert--note      { border-left-color: var(--alert-note); }
+.main-content blockquote.md-alert--tip       { border-left-color: var(--alert-tip); }
+.main-content blockquote.md-alert--important { border-left-color: var(--alert-important); }
+.main-content blockquote.md-alert--warning   { border-left-color: var(--alert-warning); }
+.main-content blockquote.md-alert--caution   { border-left-color: var(--alert-caution); }
 
-.md-alert--note .md-alert__title      { color: #0969da; }
-.md-alert--tip .md-alert__title       { color: #1a7f37; }
-.md-alert--important .md-alert__title { color: #8250df; }
-.md-alert--warning .md-alert__title   { color: #9a6700; }
-.md-alert--caution .md-alert__title   { color: #cf222e; }
+.md-alert--note .md-alert__title      { color: var(--alert-note); }
+.md-alert--tip .md-alert__title       { color: var(--alert-tip); }
+.md-alert--important .md-alert__title { color: var(--alert-important); }
+.md-alert--warning .md-alert__title   { color: var(--alert-warning); }
+.md-alert--caution .md-alert__title   { color: var(--alert-caution); }
 
 /* 任務清單：kramdown 會產生勾選框，拿掉原本的項目符號以免重複 */
 .task-list {
@@ -432,7 +583,7 @@ body {
   position: relative;
   margin: 0 0 24px;
   padding: 30px 18px 14px;
-  border: 1px dashed #c9d1d9;
+  border: 1px dashed var(--border-dashed);
   border-radius: 6px;
 }
 
@@ -491,14 +642,14 @@ body {
 
 .main-content th,
 .main-content td {
-  border: 1px solid #ddd;
+  border: 1px solid var(--border-strong);
   padding: 8px 10px;
   text-align: left;
   vertical-align: top;
 }
 
 .main-content thead th {
-  background-color: #f2f4f6;
+  background-color: var(--thead-bg);
 }
 
 /* --------------------------------------------------------------------------
@@ -520,9 +671,9 @@ body {
 .vocab-grid li {
   margin: 0;
   padding: 8px 10px;
-  border: 1px solid #ddd;
+  border: 1px solid var(--border-strong);
   border-radius: 6px;
-  background-color: #fff;
+  background-color: var(--surface);
 }
 
 .vocab-grid__en {
@@ -568,7 +719,7 @@ body {
 
 .score-card__weight output {
   min-width: 1ch;
-  color: #555d66;
+  color: var(--text-secondary);
   font-size: 0.9rem;
   font-variant-numeric: tabular-nums;
 }
@@ -583,12 +734,12 @@ body {
 .main-content .score-card tfoot th,
 .main-content .score-card tfoot td {
   border-top: 2px solid var(--accent);
-  background-color: #f8fafc;
+  background-color: var(--tfoot-bg);
   font-weight: 600;
 }
 
 .main-content .score-card tfoot td.is-best {
-  background-color: #eef6ff;
+  background-color: var(--accent-soft);
 }
 
 .score-card__total {
@@ -598,7 +749,7 @@ body {
 }
 
 .score-card td.is-best .score-card__total {
-  color: #1a4d80;
+  color: var(--title-link);
 }
 
 .score-card__bar {
@@ -606,7 +757,7 @@ body {
   height: 6px;
   margin-top: 6px;
   border-radius: 3px;
-  background-color: #e6eaee;
+  background-color: var(--track-bg);
   overflow: hidden;
 }
 
@@ -635,10 +786,10 @@ body {
 
 .score-card-actions__reset {
   padding: 5px 12px;
-  border: 1px solid #d7dde3;
+  border: 1px solid var(--border-button);
   border-radius: 4px;
-  background-color: #fbfcfd;
-  color: #555d66;
+  background-color: var(--card-bg);
+  color: var(--text-secondary);
   font-family: inherit;
   font-size: 0.84rem;
   cursor: pointer;
@@ -647,7 +798,7 @@ body {
 
 .score-card-actions__reset:hover {
   border-color: var(--accent);
-  background-color: #f4f9ff;
+  background-color: var(--card-hover-bg);
 }
 
 /* ==========================================================================
@@ -656,7 +807,7 @@ body {
 .home-hero {
   padding-bottom: 22px;
   margin-bottom: 30px;
-  border-bottom: 1px solid #e5e8eb;
+  border-bottom: 1px solid var(--divider);
 }
 
 .home-hero h1 {
@@ -667,7 +818,7 @@ body {
 .home-hero__lead {
   margin: 0;
   max-width: 46em;
-  color: #555d66;
+  color: var(--text-secondary);
   font-size: 1.02rem;
 }
 
@@ -694,10 +845,10 @@ body {
   flex-direction: column;
   gap: 6px;
   padding: 14px 16px;
-  border: 1px solid #e2e6ea;
+  border: 1px solid var(--border);
   border-left: 3px solid var(--accent);
   border-radius: 6px;
-  background-color: #fbfcfd;
+  background-color: var(--card-bg);
   text-decoration: none;
   color: inherit;
   transition: border-color 0.15s ease, background-color 0.15s ease;
@@ -705,7 +856,7 @@ body {
 
 .cat-card:hover {
   border-color: var(--accent);
-  background-color: #f4f9ff;
+  background-color: var(--card-hover-bg);
 }
 
 .cat-card__head {
@@ -716,7 +867,7 @@ body {
 }
 
 .cat-card__name {
-  color: #1a4d80;
+  color: var(--title-link);
   font-weight: 600;
 }
 
@@ -742,7 +893,7 @@ body {
 
 .home-list li {
   padding: 10px 0;
-  border-bottom: 1px solid #eceff2;
+  border-bottom: 1px solid var(--divider-soft);
 }
 
 .home-list__meta {
@@ -768,10 +919,10 @@ body {
 .tag {
   display: inline-block;
   padding: 1px 8px;
-  border: 1px solid #d6dae0;
+  border: 1px solid var(--tag-border);
   border-radius: 999px;
-  background-color: #f4f6f8;
-  color: #5a6572;
+  background-color: var(--surface-muted);
+  color: var(--tag-text);
   font-size: 0.78rem;
   line-height: 1.6;
   white-space: nowrap;
@@ -781,9 +932,9 @@ body {
 .post-tags {
   margin-top: 28px;
   padding-top: 16px;
-  border-top: 1px solid #e5e8eb;
+  border-top: 1px solid var(--divider);
   font-size: 0.9rem;
-  color: #666;
+  color: var(--text-tertiary);
 }
 
 .post-tags p {
@@ -792,13 +943,13 @@ body {
 
 /* 可點的分類標籤，與純標示用的 .tag 區隔 */
 .tag--link {
-  color: #1a4d80;
+  color: var(--title-link);
   text-decoration: none;
 }
 
 .tag--link:hover {
   border-color: var(--accent);
-  background-color: #eef6ff;
+  background-color: var(--accent-soft);
   color: var(--accent);
 }
 
@@ -807,9 +958,9 @@ body {
 .series-nav {
   margin-top: 26px;
   padding: 16px 18px;
-  border: 1px solid #e2e6ea;
+  border: 1px solid var(--border);
   border-radius: 6px;
-  background-color: #f6f8fa;
+  background-color: var(--surface-sunken);
 }
 
 .series-nav__title {
@@ -845,9 +996,9 @@ body {
   flex-direction: column;
   gap: 4px;
   padding: 12px 16px;
-  border: 1px solid #e2e6ea;
+  border: 1px solid var(--border);
   border-radius: 6px;
-  background-color: #fbfcfd;
+  background-color: var(--card-bg);
   color: inherit;
   text-decoration: none;
   transition: border-color 0.15s ease, background-color 0.15s ease;
@@ -855,7 +1006,7 @@ body {
 
 .post-pager__link:hover {
   border-color: var(--accent);
-  background-color: #f4f9ff;
+  background-color: var(--card-hover-bg);
 }
 
 /* 只有後一篇時，靠右對齊才看得出方向 */
@@ -869,7 +1020,7 @@ body {
 }
 
 .post-pager__title {
-  color: #1a4d80;
+  color: var(--title-link);
   font-weight: 600;
 }
 
@@ -988,9 +1139,9 @@ body:has(.float-nav__panel:not([hidden])) .float-pager {
   /* multi-column 沒有 gap，欄內間距靠 margin */
   margin-bottom: 22px;
   padding: 4px 18px 8px;
-  border: 1px solid #e2e6ea;
+  border: 1px solid var(--border);
   border-radius: 6px;
-  background-color: #fbfcfd;
+  background-color: var(--card-bg);
 }
 
 .post-index__group h2 {
@@ -1007,9 +1158,9 @@ body:has(.float-nav__panel:not([hidden])) .float-pager {
 .post-index__count {
   padding: 0 8px;
   border-radius: 999px;
-  background-color: #eef1f4;
+  background-color: var(--badge-bg);
   /* 這顆徽章底色比頁面稍深，用 --text-muted 只有 4.2:1，因此再壓深一階 */
-  color: #5f6875;
+  color: var(--badge-text);
   font-size: 0.78rem;
   font-weight: normal;
 }
@@ -1022,7 +1173,7 @@ body:has(.float-nav__panel:not([hidden])) .float-pager {
 
 .post-index li {
   padding: 11px 0;
-  border-bottom: 1px solid #eceff2;
+  border-bottom: 1px solid var(--divider-soft);
 }
 
 /* 卡片內最後一篇不畫底線，否則會與卡片下緣形成雙線 */
@@ -1031,7 +1182,7 @@ body:has(.float-nav__panel:not([hidden])) .float-pager {
 }
 
 .post-index__link {
-  color: #1a4d80;
+  color: var(--title-link);
   text-decoration: none;
   font-weight: 600;
 }
@@ -1079,8 +1230,8 @@ a.footnote::after {
 .footnotes {
   margin-top: 2.5em;
   padding-top: 1em;
-  border-top: 1px solid #e2e6ea;
-  color: #7d858f;
+  border-top: 1px solid var(--border);
+  color: var(--caption);
   font-size: 0.9rem;
 }
 
@@ -1088,7 +1239,7 @@ a.footnote::after {
   content: "註";
   display: block;
   margin-bottom: 0.5em;
-  color: #222;
+  color: var(--text);
   font-weight: bold;
 }
 
@@ -1103,7 +1254,7 @@ a.reversefootnote {
 
 /* 點註腳跳過來時，標亮對應的那一條 */
 .footnotes li:target {
-  background-color: #fff8d6;
+  background-color: var(--highlight-bg);
 }
 
 /* ==========================================================================
@@ -1444,6 +1595,12 @@ a.reversefootnote {
     display: flex; /* 手機版才顯示漢堡按鈕 */
   }
 
+  /* 觸控目標與漢堡按鈕同為 44px */
+  .theme-toggle {
+    width: 44px;
+    height: 44px;
+  }
+
   /* 選單預設收合，點漢堡後才展開 */
   .site-nav {
     display: none;
@@ -1646,7 +1803,7 @@ a.reversefootnote {
   display: inline-block;
   font-size: 1.15em;
   line-height: 1;
-  color: #d5d9df; /* 未亮的星 */
+  color: var(--star-off); /* 未亮的星 */
 }
 
 /* 金色層疊在灰色層上，寬度 = 分數 / 5，半星就只亮左半邊 */
