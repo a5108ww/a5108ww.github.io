@@ -819,6 +819,85 @@
     setOpen(false);
   }
 
+  /* ------------------------------------------------------------------
+     白天／晚上模式（header 的切換按鈕）
+
+     頁面載入時的模式由 _includes/head.html 的內嵌腳本先決定好（避免白底閃一下），
+     這裡負責三件事：
+     1. 按鈕切換：自動 → 與目前相反的手動模式 → 另一個手動模式 → 自動。
+        手動選的存在 localStorage，切回自動就刪掉。
+     2. 自動模式下每分鐘重新判斷，開著頁面跨過 18:00／06:00 也會換；
+        分頁切回前景時立刻判斷一次（背景分頁的計時器會被瀏覽器放慢）。
+     3. 其他分頁改了模式時跟著同步。
+     時間範圍與 head.html 的內嵌腳本相同，要改兩處一起改。
+     ------------------------------------------------------------------ */
+  var THEME_DARK_FROM = 18;  // 18:00 起深色
+  var THEME_DARK_UNTIL = 6;  // 到 06:00 為止
+  var THEME_LABELS = {
+    auto: '自動（' + THEME_DARK_FROM + ':00–0' + THEME_DARK_UNTIL + ':00 深色）',
+    light: '淺色',
+    dark: '深色'
+  };
+
+  function autoTheme() {
+    var hour = new Date().getHours();
+    return hour >= THEME_DARK_FROM || hour < THEME_DARK_UNTIL ? 'dark' : 'light';
+  }
+
+  function initTheme() {
+    var root = document.documentElement;
+    var button = document.querySelector('.theme-toggle');
+
+    function currentMode() {
+      var mode = root.getAttribute('data-theme-mode');
+      return mode === 'light' || mode === 'dark' ? mode : 'auto';
+    }
+
+    function apply(mode) {
+      root.setAttribute('data-theme-mode', mode);
+      root.setAttribute('data-theme', mode === 'auto' ? autoTheme() : mode);
+      if (button) {
+        var label = '顯示模式：' + THEME_LABELS[mode] + '，點一下切換';
+        button.setAttribute('aria-label', label);
+        button.title = label;
+      }
+    }
+
+    function save(mode) {
+      try {
+        if (mode === 'auto') localStorage.removeItem('theme');
+        else localStorage.setItem('theme', mode);
+      } catch (e) { /* 存不了就只在這一頁生效 */ }
+    }
+
+    if (button) {
+      button.addEventListener('click', function () {
+        // 第一下一定會換成「看得出差別」的那個模式
+        var now = autoTheme();
+        var order = ['auto', now === 'dark' ? 'light' : 'dark', now];
+        var next = order[(order.indexOf(currentMode()) + 1) % order.length];
+        save(next);
+        apply(next);
+      });
+    }
+
+    function refresh() {
+      if (currentMode() === 'auto') apply('auto');
+    }
+
+    window.setInterval(refresh, 60 * 1000);
+    document.addEventListener('visibilitychange', function () {
+      if (!document.hidden) refresh();
+    });
+
+    window.addEventListener('storage', function (e) {
+      if (e.key === 'theme') apply(e.newValue === 'light' || e.newValue === 'dark' ? e.newValue : 'auto');
+    });
+
+    apply(currentMode());
+  }
+
+  initTheme();
   initNav();
   initTables();
   initScoreCards();
