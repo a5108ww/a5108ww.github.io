@@ -86,7 +86,7 @@ curl -sL "https://a5108ww.github.io/?cb=$(date +%s)" -H "Cache-Control: no-cache
 
 單一 IIFE，最後依序呼叫 `initTheme()` → `initNav()` → `initTables()` → `initScoreCards()` → `initAlerts()` → `initCategoryNav()` → `initPostToc()` → `initPostSwitcher()` → `initStars()` → `initFloatPager()` → `initMapLinks()`，**前三者順序有相依性**：`initScoreCards` 會把控制列插到 `.table-scroll` 之外，前提是 `initTables` 已先包好容器。`initPostSwitcher` 也必須在 `initCategoryNav`、`initPostToc` 之後：它會把分類／目錄按鈕搬進同一排。
 
-- `initTheme()` —— 白天／晚上模式的切換按鈕（`_includes/header.html` 的 `.theme-toggle`）。**載入時的模式不是它決定的**，而是 `_includes/head.html` 在 CSS 之前的內嵌腳本先設好 `html` 的 `data-theme`（light/dark）與 `data-theme-mode`（auto/light/dark），否則晚上會先閃一下白底。規則：localStorage 的 `theme` 有手動選的就照用，否則依訪客裝置時間 18:00–06:00 為深色。`initTheme` 負責按鈕循環（自動 → 與目前相反的手動模式 → 另一個手動模式 → 自動）、自動模式下每分鐘與分頁切回前景時重新判斷、跨分頁同步。**時間範圍寫在兩處**（`head.html` 內嵌腳本與 `site.js` 的 `THEME_DARK_FROM`／`THEME_DARK_UNTIL`），要改必須一起改。Mermaid 依載入當下的模式選主題，開著頁面切換不會重畫。
+- `initTheme()` —— 白天／晚上模式的切換按鈕（`_includes/header.html` 的 `.theme-toggle`）。**載入時的模式不是它決定的**，而是 `_includes/head.html` 在 CSS 之前的內嵌腳本先設好 `html` 的 `data-theme`（light/dark）與 `data-theme-mode`（auto/light/dark），否則晚上會先閃一下白底。規則：localStorage 的 `theme` 有手動選的就照用，否則依訪客裝置時間 17:00–08:00 為深色（08:00 起淺色）。`initTheme` 負責按鈕循環（自動 → 與目前相反的手動模式 → 另一個手動模式 → 自動）、自動模式下每分鐘與分頁切回前景時重新判斷、跨分頁同步。**時間範圍寫在兩處**（`head.html` 內嵌腳本與 `site.js` 的 `THEME_DARK_FROM`／`THEME_DARK_UNTIL`），要改必須一起改。Mermaid 依載入當下的模式選主題，開著頁面切換不會重畫。
 - `initAlerts()` —— 把 GitHub 警示框語法（`> [!NOTE]`、`[!TIP]`、`[!IMPORTANT]`、`[!WARNING]`、`[!CAUTION]`）轉成帶標題與顏色的提示框。kramdown 不認得這個語法，會輸出成一般引用並留著 `[!NOTE]` 字樣；文章維持 GitHub 的寫法即可，全站通用。
 - `initCategoryNav()`、`initPostToc()` —— 文章列表頁的浮動分類清單與文章頁的目錄，兩者共用 `buildFloatNav()` 建構面板、開關與捲動高亮；目錄只抓 `h2`／`h3`。
 

@@ -826,15 +826,18 @@
      這裡負責三件事：
      1. 按鈕切換：自動 → 與目前相反的手動模式 → 另一個手動模式 → 自動。
         手動選的存在 localStorage，切回自動就刪掉。
-     2. 自動模式下每分鐘重新判斷，開著頁面跨過 18:00／06:00 也會換；
+     2. 自動模式下每分鐘重新判斷，開著頁面跨過 08:00／17:00 也會換；
         分頁切回前景時立刻判斷一次（背景分頁的計時器會被瀏覽器放慢）。
      3. 其他分頁改了模式時跟著同步。
      時間範圍與 head.html 的內嵌腳本相同，要改兩處一起改。
      ------------------------------------------------------------------ */
-  var THEME_DARK_FROM = 18;  // 18:00 起深色
-  var THEME_DARK_UNTIL = 6;  // 到 06:00 為止
+  var THEME_DARK_FROM = 17;  // 17:00 起深色
+  var THEME_DARK_UNTIL = 8;  // 到隔天 08:00 為止，08:00 起淺色
+  function hourText(h) {
+    return ('0' + h).slice(-2) + ':00';
+  }
   var THEME_LABELS = {
-    auto: '自動（' + THEME_DARK_FROM + ':00–0' + THEME_DARK_UNTIL + ':00 深色）',
+    auto: '自動（' + hourText(THEME_DARK_FROM) + '–' + hourText(THEME_DARK_UNTIL) + ' 深色）',
     light: '淺色',
     dark: '深色'
   };

@@ -75,8 +75,8 @@
   白天／晚上模式。必須在 CSS 之前、而且是內嵌腳本：site.js 帶 defer，
   等它執行時畫面已經畫出來，晚上打開會先閃一下白底再變深。
   規則：讀者用 header 的按鈕選過「淺色」或「深色」就照選的（存在 localStorage），
-  否則依訪客裝置的時間，18:00 到隔天 06:00 為深色。
-  開著頁面跨過 18:00 或 06:00 時，由 site.js 的 initTheme 每分鐘重新判斷。
+  否則依訪客裝置的時間：08:00 起淺色，17:00 起深色（到隔天 08:00）。
+  開著頁面跨過 08:00 或 17:00 時，由 site.js 的 initTheme 每分鐘重新判斷。
   時間範圍要改的話，這裡與 site.js 的 THEME_DARK_FROM、THEME_DARK_UNTIL 要一起改。
 {%- endcomment %}
 <script>
@@ -84,7 +84,7 @@
     var mode = 'auto';
     try { mode = localStorage.getItem('theme') || 'auto'; } catch (e) { /* 無痕模式等情況讀不到 */ }
     var hour = new Date().getHours();
-    var theme = mode === 'light' || mode === 'dark' ? mode : (hour >= 18 || hour < 6 ? 'dark' : 'light');
+    var theme = mode === 'light' || mode === 'dark' ? mode : (hour >= 17 || hour < 8 ? 'dark' : 'light');
     document.documentElement.setAttribute('data-theme', theme);
     document.documentElement.setAttribute('data-theme-mode', mode === 'light' || mode === 'dark' ? mode : 'auto');
   })();
