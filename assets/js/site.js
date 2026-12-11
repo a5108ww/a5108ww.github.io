@@ -900,6 +900,131 @@
     apply(currentMode());
   }
 
+  /* ------------------------------------------------------------------
+     照片檢視器（_includes/photo.html 的 .photo 連結）
+
+     照片原本是連到圖檔本身的一般連結，點了會整頁換成圖檔。在 LINE、
+     Messenger 這類 App 內建瀏覽器沒有網址列也沒有上一頁，讀者就回不來了。
+     這裡改成在文章上方開一層全螢幕檢視：
+     - 關閉：右上角 ×、點照片外的空白處、Esc，或手機的「返回」
+       （打開時用 history.pushState 多記一筆，返回鍵只會關掉檢視器，不會離開文章）
+     - 切換：左右按鈕、鍵盤方向鍵、手機左右滑；範圍是這一頁的所有照片
+     - 開啟時鎖住背景捲動，關閉後焦點回到原本點的那張照片
+     連結本身保留：沒有 JS 或用 Ctrl／⌘ 點（開新分頁）時照舊看原圖。
+     ------------------------------------------------------------------ */
+  function initLightbox() {
+    var links = Array.prototype.slice.call(document.querySelectorAll('.main-content .photo > a'));
+    if (!links.length) return;
+
+    var box = document.createElement('div');
+    box.className = 'lightbox';
+    box.hidden = true;
+    box.setAttribute('role', 'dialog');
+    box.setAttribute('aria-modal', 'true');
+    box.setAttribute('aria-label', '照片檢視');
+    box.innerHTML =
+      '<button type="button" class="lightbox__close" aria-label="關閉">×</button>' +
+      '<button type="button" class="lightbox__nav lightbox__nav--prev" aria-label="上一張">‹</button>' +
+      '<figure class="lightbox__figure"><img class="lightbox__img" alt=""><figcaption class="lightbox__caption"></figcaption></figure>' +
+      '<button type="button" class="lightbox__nav lightbox__nav--next" aria-label="下一張">›</button>' +
+      '<p class="lightbox__count" aria-live="polite"></p>';
+    document.body.appendChild(box);
+
+    var img = box.querySelector('.lightbox__img');
+    var caption = box.querySelector('.lightbox__caption');
+    var count = box.querySelector('.lightbox__count');
+    var prevBtn = box.querySelector('.lightbox__nav--prev');
+    var nextBtn = box.querySelector('.lightbox__nav--next');
+    var index = -1;
+    var pushed = false; // 打開時是否多記了一筆瀏覽紀錄
+
+    function captionOf(link) {
+      var cap = link.parentNode.querySelector('figcaption');
+      return cap ? cap.textContent.trim() : '';
+    }
+
+    function show(i) {
+      index = (i + links.length) % links.length;
+      var link = links[index];
+      img.src = link.href;
+      img.alt = link.querySelector('img') ? link.querySelector('img').alt : '';
+      caption.textContent = captionOf(link);
+      caption.hidden = !caption.textContent;
+      count.textContent = links.length > 1 ? (index + 1) + ' / ' + links.length : '';
+      // 預先載入前後兩張，切換時不用等
+      [index - 1, index + 1].forEach(function (j) {
+        var n = links[(j + links.length) % links.length];
+        if (n) (new Image()).src = n.href;
+      });
+    }
+
+    function open(i) {
+      show(i);
+      box.hidden = false;
+      document.documentElement.classList.add('is-lightbox-open');
+      box.querySelector('.lightbox__close').focus();
+      if (window.history && history.pushState) {
+        history.pushState({ lightbox: true }, '');
+        pushed = true;
+      }
+    }
+
+    // fromHistory：使用者按了瀏覽器／手機的返回，紀錄已經退掉，不能再退一次
+    function close(fromHistory) {
+      if (box.hidden) return;
+      box.hidden = true;
+      document.documentElement.classList.remove('is-lightbox-open');
+      img.removeAttribute('src');
+      if (links[index]) links[index].focus();
+      if (pushed && !fromHistory) history.back();
+      pushed = false;
+    }
+
+    box.classList.toggle('lightbox--single', links.length < 2);
+
+    links.forEach(function (link, i) {
+      link.addEventListener('click', function (e) {
+        // Ctrl／⌘／Shift／中鍵：使用者想開新分頁或下載，照瀏覽器原本的行為
+        if (e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+        e.preventDefault();
+        open(i);
+      });
+    });
+
+    box.querySelector('.lightbox__close').addEventListener('click', function () { close(false); });
+    prevBtn.addEventListener('click', function () { show(index - 1); });
+    nextBtn.addEventListener('click', function () { show(index + 1); });
+
+    // 點照片以外的空白處關閉（點照片本身不關，方便放大檢視時不誤觸）
+    box.addEventListener('click', function (e) {
+      if (e.target === box || e.target.classList.contains('lightbox__figure')) close(false);
+    });
+
+    document.addEventListener('keydown', function (e) {
+      if (box.hidden) return;
+      if (e.key === 'Escape') close(false);
+      else if (e.key === 'ArrowLeft') show(index - 1);
+      else if (e.key === 'ArrowRight') show(index + 1);
+    });
+
+    window.addEventListener('popstate', function () { close(true); });
+
+    // 手機左右滑換張：水平位移夠大、而且明顯大於垂直位移才算（避免和上下捲動衝突）
+    var startX = 0;
+    var startY = 0;
+    box.addEventListener('touchstart', function (e) {
+      if (e.touches.length !== 1) return;
+      startX = e.touches[0].clientX;
+      startY = e.touches[0].clientY;
+    }, { passive: true });
+    box.addEventListener('touchend', function (e) {
+      if (links.length < 2 || !e.changedTouches.length) return;
+      var dx = e.changedTouches[0].clientX - startX;
+      var dy = e.changedTouches[0].clientY - startY;
+      if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) show(index + (dx < 0 ? 1 : -1));
+    });
+  }
+
   initTheme();
   initNav();
   initTables();
@@ -911,4 +1036,5 @@
   initStars();
   initFloatPager();
   initMapLinks();
+  initLightbox();
 })();
