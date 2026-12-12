@@ -107,6 +107,8 @@ curl -sL "https://a5108ww.github.io/?cb=$(date +%s)" -H "Cache-Control: no-cache
 
 ## 撰寫文章
 
+**個人評比美食的文章**（「旅遊與美食」分類的吃喝逛合集、麵包店筆記、餐廳心得）另外照 `.claude/rules/美食評比文章.md` 寫：文章類型怎麼選、要先問使用者哪些資訊、結構範本、評價句型、價格與照片規格都在那裡。Claude Code 讀寫 `_posts/` 時會自動載入它；Jekyll 不處理 `.` 開頭的資料夾，所以它不會被發布到網站。
+
 ```yaml
 ---
 layout: post
