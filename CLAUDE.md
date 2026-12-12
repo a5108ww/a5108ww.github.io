@@ -107,7 +107,13 @@ curl -sL "https://a5108ww.github.io/?cb=$(date +%s)" -H "Cache-Control: no-cache
 
 ## 撰寫文章
 
-**個人評比美食的文章**（「旅遊與美食」分類的吃喝逛合集、麵包店筆記、餐廳心得）另外照 `.claude/rules/美食評比文章.md` 寫：文章類型怎麼選、要先問使用者哪些資訊、結構範本、評價句型、價格與照片規格都在那裡。Claude Code 讀寫 `_posts/` 時會自動載入它；Jekyll 不處理 `.` 開頭的資料夾，所以它不會被發布到網站。
+**個人評比美食的文章**（「旅遊與美食」分類的吃喝逛合集、麵包店筆記、餐廳心得）分成三層，依 Claude 架構師的分類各放一處：
+
+- **流程** → skill `.claude/skills/food-review-post/SKILL.md`：判斷文章類型、動筆前要問使用者的資訊、照片處理步驟、更新既有文章的清單、完成前檢查。Claude 依 description 判斷是在寫美食文章時載入。
+- **格式** → rules `.claude/rules/美食評比文章.md`：front matter、結構範本、評價句型、價格與日期、照片版面。只在讀寫 `paths` 列出的美食文章時自動載入；**新增檔名不符合這些樣式的美食文章，要把檔名加進 `paths`**。
+- **強制** → hook `.claude/hooks/check-image-exif.sh`（`.claude/settings.json` 的 PreToolUse）：Claude 執行 `git commit` 前檢查要提交的 JPEG，含 EXIF（可能有拍攝位置）就擋下。不依賴 Python 或 jq，Windows 的 Git Bash 也能跑。
+
+Jekyll 不處理 `.` 開頭的資料夾，這些檔案都不會被發布到網站。
 
 ```yaml
 ---
