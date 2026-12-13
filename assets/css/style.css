@@ -1727,6 +1727,16 @@ a.reversefootnote {
     min-width: 600px;
   }
 
+  /* 欄位少的表格（文章裡加 {: .table-fit}）照螢幕寬度排，不需左右滑；
+     最後一欄（價格）不換行，長品名在第一欄自己換行 */
+  .table-scroll table.table-fit {
+    min-width: 0;
+  }
+
+  .main-content table.table-fit td:last-child {
+    white-space: nowrap;
+  }
+
   /* 插圖改為單欄，避免三張並排在手機上各只剩約 110px 寬而看不清細節 */
   .shot-compare,
   .shot-gallery {
