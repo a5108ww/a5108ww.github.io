@@ -1,6 +1,8 @@
 author:
   name: "謝阿文"
-  avatar: "/assets/images/avatar2.jpg"
+  # 側欄頭像只顯示 120px（手機 48px），用 240×240 的小圖（約 10 KB）。
+  # 原圖 avatar2.jpg（1254×1254、約 270 KB）留給下面的分享縮圖 image，那裡需要大圖。
+  avatar: "/assets/images/avatar-240.jpg"
   bio: "喜歡寫程式與分享生活"
   links:
     - label: "GitHub"
