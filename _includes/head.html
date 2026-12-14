@@ -89,6 +89,10 @@
     document.documentElement.setAttribute('data-theme-mode', mode === 'light' || mode === 'dark' ? mode : 'auto');
   })();
 </script>
+{%- comment -%}
+  avatar.ico 只放 16、32、48 三種尺寸（約 8 KB）。分頁圖示最大也只用到 48px，
+  原本塞了九種尺寸到 256px，每頁第一次開都要多下載約 225 KB。
+{%- endcomment %}
 <link rel="icon" href="{{ '/assets/images/avatar.ico' | relative_url }}" sizes="any">
 <link rel="stylesheet" href="{{ '/assets/css/style.css' | relative_url }}?v={{ asset_version }}">
 <script src="{{ '/assets/js/site.js' | relative_url }}?v={{ asset_version }}" defer></script>
