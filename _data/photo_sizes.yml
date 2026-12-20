@@ -9,7 +9,8 @@
 #
 # 怎麼重新產生（例如壓縮或換圖之後，在專案根目錄用 Git Bash 執行）：
 #   { sed -e '/^"/,$d' -e 's/\r$//' _data/photo_sizes.yml
-#     for f in assets/images/*/*.jpg assets/images/*/*/*.jpg assets/images/*/*/*/*.jpg; do
+#     for f in assets/images/*/*.jpg assets/images/*/*/*.jpg assets/images/*/*/*/*.jpg \
+#              assets/images/*/*/*/*/*.jpg; do
 #       s=$(file -b "$f" | grep -oE '[0-9]{3,}x[0-9]{3,}' | tail -1)
 #       echo "\"${f#assets/images/}\": { w: ${s%x*}, h: ${s#*x} }"
 #     done
@@ -235,3 +236,30 @@
 "Travel/YiLan/2026-11/day2_view2_2.jpg": { w: 1200, h: 1600 }
 "Travel/YiLan/2026-11/day2_view2_3.jpg": { w: 1200, h: 1600 }
 "Travel/YiLan/2026-11/day2_view3.jpg": { w: 1200, h: 1600 }
+"Travel/Taipei/Shilin/2026-12/lunch1.jpg": { w: 1200, h: 1600 }
+"Travel/Taipei/Shilin/2026-12/lunch10.jpg": { w: 1200, h: 1600 }
+"Travel/Taipei/Shilin/2026-12/lunch11.jpg": { w: 1200, h: 1600 }
+"Travel/Taipei/Shilin/2026-12/lunch12.jpg": { w: 1200, h: 1600 }
+"Travel/Taipei/Shilin/2026-12/lunch13.jpg": { w: 1200, h: 1600 }
+"Travel/Taipei/Shilin/2026-12/lunch14.jpg": { w: 1200, h: 1600 }
+"Travel/Taipei/Shilin/2026-12/lunch15.jpg": { w: 1200, h: 1600 }
+"Travel/Taipei/Shilin/2026-12/lunch16.jpg": { w: 1200, h: 1600 }
+"Travel/Taipei/Shilin/2026-12/lunch2.jpg": { w: 1200, h: 1600 }
+"Travel/Taipei/Shilin/2026-12/lunch3.jpg": { w: 1200, h: 1600 }
+"Travel/Taipei/Shilin/2026-12/lunch4.jpg": { w: 1200, h: 1600 }
+"Travel/Taipei/Shilin/2026-12/lunch5.jpg": { w: 1200, h: 1600 }
+"Travel/Taipei/Shilin/2026-12/lunch6.jpg": { w: 1200, h: 1600 }
+"Travel/Taipei/Shilin/2026-12/lunch7.jpg": { w: 1200, h: 1600 }
+"Travel/Taipei/Shilin/2026-12/lunch8.jpg": { w: 1200, h: 1600 }
+"Travel/Taipei/Shilin/2026-12/lunch9.jpg": { w: 1200, h: 1600 }
+"Travel/Taipei/Shilin/2026-12/teatime1.jpg": { w: 1200, h: 1600 }
+"Travel/Taipei/Shilin/2026-12/teatime2.jpg": { w: 1200, h: 1600 }
+"Travel/Taipei/Shilin/2026-12/teatime3.jpg": { w: 1200, h: 1600 }
+"Travel/Taipei/Shilin/2026-12/teatime4.jpg": { w: 1200, h: 1600 }
+"Travel/Taipei/Zhongshan/2026-12/dinner1.jpg": { w: 1200, h: 1600 }
+"Travel/Taipei/Zhongshan/2026-12/dinner2.jpg": { w: 1600, h: 1200 }
+"Travel/Taipei/Zhongshan/2026-12/dinner3.jpg": { w: 1200, h: 1600 }
+"Travel/Taipei/Zhongshan/2026-12/dinner4.jpg": { w: 1200, h: 1600 }
+"Travel/Taipei/Zhongshan/2026-12/dinner5.jpg": { w: 1200, h: 1600 }
+"Travel/Taipei/Zhongshan/2026-12/dinner6.jpg": { w: 1200, h: 1600 }
+"Travel/Taipei/Zhongshan/2026-12/dinner7.jpg": { w: 1200, h: 1600 }
