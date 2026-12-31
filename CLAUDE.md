@@ -9,7 +9,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## 開發指令
 
-本機沒有安裝 Ruby，**所有 Jekyll 操作一律透過 Docker 執行**（需先啟動 Docker Desktop）：
+本機沒有安裝 Ruby，**所有 Jekyll 操作一律透過 Docker 執行**（需先啟動 Docker Desktop）。這條只適用於作者的電腦；Claude Code 雲端環境有 Ruby 3.3，可以直接 `bundle install`、`bundle exec jekyll build`：
 
 ```bash
 docker compose up          # 前景執行，Ctrl+C 停止；預覽 http://localhost:4000
@@ -31,17 +31,17 @@ docker compose restart jekyll   # 改完 _config.yml 後必須執行
 部署：推送到 `main` 即自動發版。GitHub Pages CDN 快取 `max-age=600`，剛推完會看到舊版，用 cache-buster 驗證：
 
 ```bash
-curl -sL "https://a5108ww.github.io/?cb=$(date +%s)" -H "Cache-Control: no-cache"
+curl -sL "https://myblog.shilvain.com/?cb=$(date +%s)" -H "Cache-Control: no-cache"
 ```
 
 ## 不可移除的設定
 
-這三處都是踩過坑之後才加上的，改動前務必先確認：
+這四處都是踩過坑之後才加上的，改動前務必先確認：
 
 - **`_config.yml` 的 `theme: null`** —— `github-pages` gem 會強制帶入 `jekyll-theme-primer`，其 `assets/css/style.scss` 編譯後與本站 `style.css` 撞到同一輸出路徑並整份覆蓋（線上不受影響，本地會失去所有自訂樣式）。快速檢查：
   `curl -s -o /dev/null -w "%{size_download}" http://localhost:4000/assets/css/style.css` 應等於 `assets/css/style.css` 檔案大小；若約 136000 就是主題又蓋回來了。
 - **`docker-compose.yml` 的 `--force_polling`** —— Windows bind mount 不會把檔案變更事件傳進 Linux 容器，少了它存檔不會觸發重建。（Jekyll 啟動時的 Windows 警告可忽略。）
-- **`Gemfile` 只鎖 `github-pages` gem** —— 讓本地 Jekyll 版本與線上一致（目前 3.10.x）。要加 plugin 前先確認在 GitHub Pages 支援清單內。
+- **`Gemfile` 的 Jekyll 版本只由 `github-pages` gem 決定** —— 讓本地 Jekyll 版本與線上一致（目前 3.10.x），不要另外指定 `jekyll`。`webrick` 也不可移除：Ruby 3.0 起不再內建，少了它本機預覽伺服器起不來。要加 plugin 前先確認在 GitHub Pages 支援清單內。
 - **`_config.yml` 的 `exclude` 需含 `CLAUDE.md`** —— 根目錄的 `.md` 會被 Jekyll 當成頁面解析，本檔內文的 Liquid 標記（例如未配對的 raw 標籤）會讓整個建置失敗。另外 `exclude` 一經寫出就是「取代」而非「附加」預設清單，所以 `Gemfile`、`vendor/` 等必須一併列出，否則會被複製進 `_site`。
 
 ## 架構
@@ -55,12 +55,12 @@ curl -sL "https://a5108ww.github.io/?cb=$(date +%s)" -H "Cache-Control: no-cache
 
 `head.html` 有三個不明顯的地方：
 
-- **標題會去重** —— 首頁的 `page.title` 與 `site.title` 相同（都是站名），直接串接會輸出「站名 | 站名」，因此先比對再決定要不要串。
+- **標題會去重** —— `page.title` 與 `site.title` 相同時只輸出一次，避免變成「站名 | 站名」。目前首頁的兩者不同，所以會串接成「Shilvain's Blog | Shilvain Hsieh | Senior Backend Engineer」。
 - **描述是三層 fallback** —— `page.description` → `page.excerpt` → `site.description`。第二層是保險而非好結果，詳見下方「撰寫文章」。
 - **描述用 `escape_once` 而非 `escape`** —— `page.excerpt` 是 HTML，裡面的 `>` 已經是 `&gt;`，再套 `escape` 會變成 `&amp;gt;` 而在卡片上顯示出字面的 `&gt;`。
 
 改任何 Liquid 模板時共通的一個陷阱：**`comment` 區塊裡也不能寫出字面的 Liquid 標籤**。Liquid 連註解內部都會 tokenize，在說明文字裡寫一個標籤語法就會讓整份建置失敗（訊息形如 `Tag '...' was not properly terminated`）。要在註解裡提到某個標籤，改用文字描述它。
-**內容大多由 `_data/` 驅動，改資料不必改模板**：`navigation.yml`（導覽列）、`socials.json`（側欄社群連結，需有 `name` + `url`，`external: true` 才開新分頁）、`projects.yml` + `skills.json`（`portfolio.md`）。YAML 與 JSON 皆可，`site.data` 兩種都讀得到。
+**內容大多由 `_data/` 驅動，改資料不必改模板**：`navigation.yml`（導覽列）、`socials.json`（側欄社群連結，需有 `name` + `url`，`external: true` 才開新分頁）、`projects.yml` + `skills.json`（`portfolio.md`）、`series.yml`（系列名稱）、`photo_sizes.yml`（照片尺寸）、`vocab.yml`（英文單字卡）。YAML 與 JSON 皆可，`site.data` 兩種都讀得到。
 
 ### 分類系統（改分類時最容易漏掉的一點）
 
@@ -82,6 +82,28 @@ curl -sL "https://a5108ww.github.io/?cb=$(date +%s)" -H "Cache-Control: no-cache
 - **只有上面兩處照更新日期排**；`blog.md` 文章列表與前一篇／後一篇維持照發布日期，刻意不改，避免列表順序隨修改跳動。
 - 兩個 include 都靠「include 內 assign 的變數會留在呼叫端」把結果傳回（`updated_at`、`updated_keys`）。
 
+### 系列文章
+
+front matter 寫 `series`（代號）與 `series_order`（順序），文末就會由 `_includes/series-nav.html` 輸出系列導覽；同系列滿 2 篇才顯示。代號對應的顯示名稱在 `_data/series.yml`，新增系列要在那裡加一行，漏了只會顯示成「系列文章」。
+
+### 照片（`_includes/photo.html`）
+
+```liquid
+{% include photo.html src="Travel/Taipei/Shilin/2026-12/shinshin_shoyu.jpg" caption="醬油拉麵" %}
+```
+
+- `src` 是 `assets/images/` 底下的相對路徑，`caption` 同時當作圖說與 `alt`。兩張並排外層包 `<div class="photo-pair">`，三張包 `<div class="photo-trio">`。
+- **新增、搬移或換掉照片後，要重新產生 `_data/photo_sizes.yml`**（指令在該檔檔頭；資料夾多一層時指令也要補一層）。漏了不會報錯，只是少了 `width`／`height`，捲動時版面會跳動。
+- 照片規格與 EXIF 處理見美食文章的 skill 與 rules，非美食文章也適用，但不會自動載入，要自己去讀。
+
+### 英文單字卡（`_includes/vocab-cards.html`）
+
+國小、國中兩篇單字文章的內容都在 `_data/vocab.yml`，以 `level`（`elementary`／`junior`）選擇，增減單字或主題只改資料檔。`yes`、`no`、`on`、`true` 這類字要加引號，否則 YAML 會讀成布林值。
+
+### 網域
+
+正式網域是 `myblog.shilvain.com`。換網域時 `CNAME`、`_config.yml` 的 `url`、`robots.txt` 的 Sitemap 三處要一起改。`robots.txt` 不能加 front matter，否則會被套上版型包成 HTML 而失效。
+
 ### assets/js/site.js
 
 單一 IIFE，最後依序呼叫 `initTheme()` → `initNav()` → `initTables()` → `initScoreCards()` → `initAlerts()` → `initCategoryNav()` → `initPostToc()` → `initPostSwitcher()` → `initStars()` → `initFloatPager()` → `initMapLinks()` → `initLightbox()`，**前三者順序有相依性**：`initScoreCards` 會把控制列插到 `.table-scroll` 之外，前提是 `initTables` 已先包好容器。`initPostSwitcher` 也必須在 `initCategoryNav`、`initPostToc` 之後：它會把分類／目錄按鈕搬進同一排。
@@ -101,7 +123,7 @@ curl -sL "https://a5108ww.github.io/?cb=$(date +%s)" -H "Cache-Control: no-cache
 
 ### 樣式
 
-`assets/css/style.css`（單檔約 1,900 行），色彩與尺寸走 `:root` CSS 變數。
+`assets/css/style.css`（單檔約 2,000 行），色彩與尺寸走 `:root` CSS 變數。
 
 **內容區的顏色一律用 `:root` 的變數，不要寫死色碼**：每個變數在 `html[data-theme="dark"]` 都有對應的深色值，寫死的顏色在晚上模式會變成一塊白底或看不清的字。新增顏色時，在 `:root` 加變數並在深色區塊補上值。例外是左側 header、右側 sidebar 與右下角浮動按鈕／面板：它們本來就是深色面板（`--panel-bg`），兩種模式共用，裡面的 `#fff` 等色碼是刻意的。內文連結用 `:where(.main-content a)` 上色，權重為零，卡片標題、標籤等自訂顏色的連結不受影響。桌機為「固定左側 header + 固定右側 sidebar + 中間內容」三欄式；`@media (max-width: 768px)` 切換手機版：導覽列改漢堡選單、側邊欄改滿版頁尾、表格加橫向捲動容器。標籤樣式 `.tag` 由文章列表（`blog.md`）與文章頁底部（`_layouts/post.html` 的 `.post-tags`）共用。
 
@@ -112,6 +134,8 @@ curl -sL "https://a5108ww.github.io/?cb=$(date +%s)" -H "Cache-Control: no-cache
 - **流程** → skill `.claude/skills/food-review-post/SKILL.md`：判斷文章類型、動筆前要問使用者的資訊、照片處理步驟、更新既有文章的清單、完成前檢查。Claude 依 description 判斷是在寫美食文章時載入。
 - **格式** → rules `.claude/rules/美食評比文章.md`：front matter、結構範本、評價句型、價格與日期、照片版面。只在讀寫 `paths` 列出的美食文章時自動載入；**新增檔名不符合這些樣式的美食文章，要把檔名加進 `paths`**。
 - **強制** → hook `.claude/hooks/check-image-exif.sh`（`.claude/settings.json` 的 PreToolUse）：Claude 執行 `git commit` 前檢查要提交的 JPEG，含 EXIF（可能有拍攝位置）就擋下。不依賴 Python 或 jq，Windows 的 Git Bash 也能跑。
+
+**評比類但不是美食的文章**（汽車保養廠、產後護理之家等）不在上述 `paths` 內，不會自動載入規則；星級、評價句型與照片寫法請比照美食規則，動筆前先讀那份檔案。
 
 Jekyll 不處理 `.` 開頭的資料夾，這些檔案都不會被發布到網站。
 
@@ -139,6 +163,9 @@ description: "在 .NET 專案導入 Swagger 的設定步驟，含 csproj 與 Pro
 - 推薦星級用 `{% include stars.html score=4.5 %}`（0～5，可半星），可以直接寫在段落中間。不要手打 `★★★★★`：那只是靜態文字，給不了半星，螢幕閱讀器也會唸成五個符號。
 - 想換某篇的分享縮圖，在 front matter 加 `image:`；縮圖只能是 jpg/png，`.ico` 不能用（那是 favicon 的格式）。
 - 檔名必須是 `YYYY-MM-DD-標題.md`，否則不會被當成文章。
+- **網址的日期取自 front matter 的 `date`，不是檔名**（例如 `2026-12-19-中山吃喝逛.md` 的 `date` 是 12-20，網址就是 `/2026/12/20/`）。文章發布後不要改 `date`，舊連結會失效。
+- **`date` 晚於建置時間的文章不會產生**，也不會報錯。當天發文只寫日期最保險。
+- 站內連到其他文章用 `{% post_url 2026-10-21-買新車 %}`，參數是檔名去掉 `.md`。改檔名時要同步改所有引用，否則整個建置會失敗。
 - front matter 不可省略，缺少時標題會由檔名推導。
 - **內容含 `{{ }}` 時要用 `{% raw %}` 包起來**（例如 Docker 的 `--format "table {{.Names}}"`），否則 Jekyll 會當成 Liquid 變數解析並輸出空字串。
 - **Mermaid 圖表與數學公式要在 front matter 開啟才會渲染**：`mermaid: true` 會載入 Mermaid、`math: true` 會載入 KaTeX（`_includes/head.html`，從 jsDelivr 載入）。沒開的頁面，` ```mermaid ` 只會顯示成程式碼，公式只會是純文字。兩個函式庫都不小，所以是逐篇開啟而不是全站載入。kramdown 的公式寫法是 `$$…$$`（行內與區塊都是），跟 GitHub 的單個 `$` 不同。
